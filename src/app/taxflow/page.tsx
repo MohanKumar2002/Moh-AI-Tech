@@ -29,6 +29,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import Footer from '@/components/layout/footer';
+import { FaqSection } from '@/components/seo/faq-section';
 
 export default function TaxFlowProductPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -577,6 +578,25 @@ export default function TaxFlowProductPage() {
 
         </div>
       </section>
+
+      <FaqSection
+        title="Moh-AI TaxFlow & GST Automation FAQs"
+        subtitle="Answers for Chartered Accountants, tax practitioners, and corporate finance teams."
+        items={[
+          {
+            question: 'Does TaxFlow replace Tally, Zoho Books, or Winman?',
+            answer: 'No. TaxFlow works alongside your existing accounting software—exporting clean Excel spreadsheets and Tally-compatible XML purchase vouchers while flagging GSTR-2B mismatches.',
+          },
+          {
+            question: 'How does GSTR-2B reconciliation protect Input Tax Credit (ITC)?',
+            answer: 'TaxFlow cross-checks purchase registers against GSTR-2B under Section 16(2)(aa), isolates missing supplier filings, and lets your team send 1-click WhatsApp compliance reminders.',
+          },
+          {
+            question: 'How fast can a CA firm deploy a TaxFlow pilot?',
+            answer: 'We configure a custom firm pilot in under 7 days, starting with your sample PDFs and Tally voucher format.',
+          },
+        ]}
+      />
 
       <Footer />
     </div>

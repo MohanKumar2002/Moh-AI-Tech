@@ -19,6 +19,7 @@ import {
   Play
 } from 'lucide-react';
 import Footer from '@/components/layout/footer';
+import { FaqSection } from '@/components/seo/faq-section';
 
 export default function VisionInspectProductPage() {
   const [activeDefect, setActiveDefect] = useState<'scratch' | 'dimension' | 'assembly' | 'solder'>('scratch');
@@ -305,6 +306,25 @@ export default function VisionInspectProductPage() {
 
         </div>
       </section>
+
+      <FaqSection
+        title="VisionInspect Deep Learning Visual Inspection FAQs"
+        subtitle="Common questions from manufacturing plants in Coimbatore, Chennai, and across India."
+        items={[
+          {
+            question: 'Does VisionInspect require an internet or cloud connection on the factory floor?',
+            answer: 'No. VisionInspect runs 100% air-gapped on-premise using NVIDIA Jetson or industrial IPCs. Inspection images never leave your facility.',
+          },
+          {
+            question: 'How fast is defect detection and how does it reject bad parts?',
+            answer: 'Inference runs under 50ms per frame using GigE/USB3 Vision cameras and triggers 24V PLC pneumatic solenoids or Modbus TCP / OPC-UA conveyor diverters in real time.',
+          },
+          {
+            question: 'How can we test VisionInspect on our parts before buying hardware?',
+            answer: 'Ship 20 sample parts (good and defective) to our Namakkal optical testing lab. We image them, build a proof-of-concept model, and share accuracy benchmarks first.',
+          },
+        ]}
+      />
 
       <Footer />
     </div>

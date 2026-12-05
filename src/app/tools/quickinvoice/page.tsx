@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Footer from '@/components/layout/footer';
+import { FaqSection } from '@/components/seo/faq-section';
 import { trackEvent } from '@/lib/analytics';
 import { 
   FileSpreadsheet, 
@@ -541,6 +542,24 @@ export default function QuickInvoiceToolPage() {
         </div>
 
       </div>
+      <FaqSection
+        title="QuickInvoice GST OCR & Tally XML FAQs"
+        items={[
+          {
+            question: 'Is QuickInvoice free and is my supplier invoice stored on any server?',
+            answer: 'Yes, the QuickInvoice web utility runs client-side in your browser with zero cloud data retention—no signup or credit card needed.',
+          },
+          {
+            question: 'What export formats are supported for accounting teams?',
+            answer: 'You can download structured line items, HSN codes, GSTIN, and CGST/SGST/IGST splits as Excel-ready CSV or copy a Tally Prime XML import voucher.',
+          },
+          {
+            question: 'What if we need to process 500+ invoices per month automatically?',
+            answer: 'Upgrade to Moh-AI TaxFlow for batch 1–500 invoice OCR, automated GSTR-2B reconciliation, and WhatsApp vendor follow-ups.',
+          },
+        ]}
+      />
+
       <Footer />
     </div>
   );

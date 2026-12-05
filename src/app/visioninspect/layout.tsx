@@ -1,8 +1,8 @@
 import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata = buildPageMetadata({
-  title: 'VisionInspect Edge AI — Sub-Millimeter Factory Defect Detection',
-  description: 'Real-time optical defect detection (<50ms inference) running 100% air-gapped on NVIDIA Jetson with GigE cameras and 24V PLC rejection solenoid integration.',
+  title: 'AI Vision Inspection Company India — Deep Learning Visual Inspection (<50ms)',
+  description: 'Sub-millimeter deep learning visual inspection and high-speed automated optical defect detection for Indian factories. Air-gapped NVIDIA Jetson edge AI with 24V PLC triggers.',
   path: '/visioninspect',
 });
 

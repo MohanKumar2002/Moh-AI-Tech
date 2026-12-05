@@ -55,6 +55,7 @@ export default function Footer() {
             <div className="footer-col-title">Company</div>
             <ul className="footer-links">
               <li><Link href="/about">About Us</Link></li>
+              <li><Link href="/blog">Engineering Blog</Link></li>
               <li><Link href="/technology">Technology Stack</Link></li>
               <li><Link href="/research">Research & Labs</Link></li>
               <li><Link href="/contact">Request Assessment</Link></li>

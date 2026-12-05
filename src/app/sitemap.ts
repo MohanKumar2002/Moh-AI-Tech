@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { blogPostsData } from '@/lib/data-store';
+import { BLOG_POSTS } from '@/lib/blog-posts';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://moh-ai-tech.com';
@@ -172,11 +172,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   // Dynamic blog post entries
-  const blogRoutes: MetadataRoute.Sitemap = Array.from(blogPostsData.values()).map((post) => ({
+  const blogRoutes: MetadataRoute.Sitemap = BLOG_POSTS.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: post.date ? new Date(post.date) : currentDate,
+    lastModified: post.isoDate ? new Date(post.isoDate) : currentDate,
     changeFrequency: 'monthly',
-    priority: 0.7,
+    priority: 0.8,
   }));
 
   return [...staticRoutes, ...blogRoutes];

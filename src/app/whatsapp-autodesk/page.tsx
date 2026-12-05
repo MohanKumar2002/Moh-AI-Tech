@@ -17,6 +17,7 @@ import {
   PhoneCall
 } from 'lucide-react';
 import Footer from '@/components/layout/footer';
+import { FaqSection } from '@/components/seo/faq-section';
 
 export default function WhatsAppAutoDeskProductPage() {
   const [messages, setMessages] = useState<Array<{ sender: 'user' | 'bot'; text: string; time: string }>>([
@@ -293,6 +294,24 @@ export default function WhatsAppAutoDeskProductPage() {
 
         </div>
       </section>
+
+      <FaqSection
+        title="WhatsApp Business AI Chatbot FAQs"
+        items={[
+          {
+            question: 'Will using WhatsApp AutoDesk get our business number banned?',
+            answer: 'No. We build strictly on the Official Meta WhatsApp Business Cloud API with approved message templates and zero unofficial scraping.',
+          },
+          {
+            question: 'Does the bot support Tamil and English customers?',
+            answer: 'Yes. WhatsApp AutoDesk answers inquiries in English, Tamil, and Hindi, and hands complex pricing or bulk orders to your sales team in 1 click.',
+          },
+          {
+            question: 'How long does WhatsApp AutoDesk setup take?',
+            answer: 'Standard setup with your product catalog, FAQ sheet, and lead capture into Google Sheets or CRM takes 48 hours.',
+          },
+        ]}
+      />
 
       <Footer />
     </div>

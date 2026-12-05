@@ -2,7 +2,14 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  const reqHost = request.headers.get('host') || '';
+
+  // 0. Consolidate www.moh-ai-tech.com to canonical apex domain (301)
+  if (reqHost === 'www.moh-ai-tech.com' || reqHost.startsWith('www.moh-ai-tech.com:')) {
+    const redirectUrl = new URL(`https://moh-ai-tech.com${pathname}${search}`);
+    return NextResponse.redirect(redirectUrl, 301);
+  }
 
   // 1. Block known path traversal and probe attempts
   if (
@@ -20,7 +27,6 @@ export function middleware(request: NextRequest) {
 
   // 3. Configure Robust HTTP Security Headers
   // Prevent duplicate SEO indexing on *.vercel.app staging/preview domains
-  const reqHost = request.headers.get('host') || '';
   if (reqHost.endsWith('.vercel.app')) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
