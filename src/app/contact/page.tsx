@@ -17,7 +17,7 @@ export default function ContactPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[var(--bg)] pt-28 pb-16">
+    <div className="min-h-screen bg-[var(--bg)] pt-28 pb-16">
       <div className="inner" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 5%' }}>
         <div style={{ textAlign: 'center', marginBottom: '48px' }}>
           <span className="tag">Project Intake</span>
@@ -79,6 +79,6 @@ export default function ContactPage() {
         </div>
       </div>
       <Footer />
-    </main>
+    </div>
   );
 }

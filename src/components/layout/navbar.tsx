@@ -29,20 +29,39 @@ export function Navbar() {
         <li><Link href="/products" onClick={() => setMenuOpen(false)}>{t('nav_products') || 'Products'}</Link></li>
         <li><Link href="/tools/quickinvoice" onClick={() => setMenuOpen(false)}>{t('nav_tools') || 'Tools & ROI'}</Link></li>
         <li><Link href="/industrial-ai" onClick={() => setMenuOpen(false)}>{t('nav_industrial')}</Link></li>
-        <li><Link href="/ai-product-engineering" onClick={() => setMenuOpen(false)}>AI Engineering</Link></li>
+        <li><Link href="/ai-product-engineering" onClick={() => setMenuOpen(false)}>{t('nav_ai_engineering')}</Link></li>
         <li><Link href="/industries" onClick={() => setMenuOpen(false)}>{t('nav_industries')}</Link></li>
         <li><Link href="/technology" onClick={() => setMenuOpen(false)}>{t('nav_tech')}</Link></li>
         <li><Link href="/research" onClick={() => setMenuOpen(false)}>{t('nav_research')}</Link></li>
         <li><Link href="/about" onClick={() => setMenuOpen(false)}>{t('nav_about')}</Link></li>
+        <li className="mobile-nav-actions">
+          <div className="lang-select" role="group" aria-label="Language selector">
+            <button type="button" className={`lang-btn ${lang === 'en' ? 'active' : ''}`} onClick={() => setLang('en')}>EN</button>
+            <button type="button" className={`lang-btn ${lang === 'ta' ? 'active' : ''}`} onClick={() => setLang('ta')}>தமிழ்</button>
+            <button type="button" className={`lang-btn ${lang === 'de' ? 'active' : ''}`} onClick={() => setLang('de')}>DE</button>
+          </div>
+          <Link href="/contact" className="nav-cta" style={{ display: 'inline-flex', width: '100%', justifyContent: 'center', padding: '10px 18px' }} onClick={() => setMenuOpen(false)}>
+            {t('nav_contact')}
+          </Link>
+        </li>
       </ul>
       <div className="nav-right" style={{ flexShrink: 0 }}>
-        <div className="lang-select">
-          <button className={`lang-btn ${lang === 'en' ? 'active' : ''}`} onClick={() => setLang('en')}>EN</button>
-          <button className={`lang-btn ${lang === 'ta' ? 'active' : ''}`} onClick={() => setLang('ta')}>தமிழ்</button>
-          <button className={`lang-btn ${lang === 'de' ? 'active' : ''}`} onClick={() => setLang('de')}>DE</button>
+        <div className="lang-select" role="group" aria-label="Language selector">
+          <button type="button" className={`lang-btn ${lang === 'en' ? 'active' : ''}`} onClick={() => setLang('en')}>EN</button>
+          <button type="button" className={`lang-btn ${lang === 'ta' ? 'active' : ''}`} onClick={() => setLang('ta')}>தமிழ்</button>
+          <button type="button" className={`lang-btn ${lang === 'de' ? 'active' : ''}`} onClick={() => setLang('de')}>DE</button>
         </div>
         <Link href="/contact" className="nav-cta">{t('nav_contact')}</Link>
-        <button className="menu-toggle" onClick={toggleMenu} aria-label="Menu">☰</button>
+        <button
+          type="button"
+          className="menu-toggle"
+          onClick={toggleMenu}
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          aria-controls="nav-links"
+        >
+          {menuOpen ? '✕' : '☰'}
+        </button>
       </div>
     </nav>
   );

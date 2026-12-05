@@ -30,6 +30,7 @@ const envSchema = z.object({
   
   // Analytics
   NEXT_PUBLIC_GA_MEASUREMENT_ID: z.string().optional(),
+  NEXT_PUBLIC_CLARITY_ID: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

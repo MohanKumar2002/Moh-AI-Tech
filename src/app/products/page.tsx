@@ -193,8 +193,8 @@ export default function ProductsPage() {
       ],
       mediaType: 'image',
       imageSrc: '/images/products/video.png',
-      primaryLink: '/contact?service=quickinvoice',
-      primaryText: 'Try QuickInvoice',
+      primaryLink: '/tools/quickinvoice',
+      primaryText: 'Launch Free QuickInvoice Tool',
       secondaryLink: '/contact?service=quickinvoice',
       secondaryText: 'Get License'
     }

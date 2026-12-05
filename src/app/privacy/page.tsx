@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen bg-[var(--bg)] py-24">
+    <div className="min-h-screen bg-[var(--bg)] py-24">
       <div className="inner max-w-3xl mx-auto">
         <h1 className="h2 mb-8">Privacy Policy</h1>
         <div className="prose prose-invert prose-lg text-[var(--muted)]">
@@ -53,6 +53,6 @@ export default function PrivacyPage() {
           </p>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

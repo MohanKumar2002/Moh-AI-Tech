@@ -43,7 +43,7 @@ export default function Technology() {
   ];
 
   return (
-    <main className="min-h-screen bg-[var(--bg)] pt-28 pb-16">
+    <div className="min-h-screen bg-[var(--bg)] pt-28 pb-16">
       <div className="inner" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 5%' }}>
         
         {/* Header Section */}
@@ -103,6 +103,6 @@ export default function Technology() {
 
       </div>
       <Footer />
-    </main>
+    </div>
   );
 }

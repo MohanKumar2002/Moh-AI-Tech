@@ -62,14 +62,14 @@ export default function WhatsAppAutoDeskProductPage() {
       <section style={{ padding: '140px 5% 70px', background: 'radial-gradient(ellipse at 50% 0%, rgba(37, 211, 102, 0.12) 0%, transparent 70%)', borderBottom: '1px solid var(--border)' }}>
         <div style={{ maxWidth: '1240px', margin: '0 auto', textAlign: 'center' }}>
           
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', borderRadius: '9999px', background: 'rgba(37, 211, 102, 0.1)', border: '1px solid rgba(37, 211, 102, 0.3)', color: '#25D366', fontSize: '13px', fontWeight: '700', marginBottom: '24px', letterSpacing: '0.04em' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', borderRadius: '9999px', background: 'rgba(4, 120, 87, 0.1)', border: '1px solid rgba(4, 120, 87, 0.3)', color: '#047857', fontSize: '13px', fontWeight: '700', marginBottom: '24px', letterSpacing: '0.04em' }}>
             <Sparkles size={15} />
             MOH-AI WHATSAPP AUTODESK · 24/7 CUSTOMER & ORDER BOT
           </div>
 
           <h1 style={{ fontSize: 'clamp(32px, 5vw, 56px)', fontWeight: '900', lineHeight: 1.15, letterSpacing: '-0.03em', maxWidth: '980px', margin: '0 auto 24px' }}>
             Turn WhatsApp into an Autonomous{' '}
-            <span style={{ background: 'linear-gradient(135deg, #25D366, #10b981, #0284c7)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            <span style={{ color: '#047857' }}>
               Sales & Support Machine
             </span>
           </h1>
@@ -192,6 +192,9 @@ export default function WhatsAppAutoDeskProductPage() {
             {/* Chat Input */}
             <div style={{ background: '#202c33', padding: '12px 16px', display: 'flex', gap: '10px', alignItems: 'center' }}>
               <input
+                id="wa-demo-input"
+                name="wa-demo-input"
+                aria-label="Type a customer question for the WhatsApp simulator"
                 type="text"
                 placeholder="Type a customer question..."
                 value={inputMessage}

@@ -78,14 +78,14 @@ export default function HRRecruiterProductPage() {
       <section style={{ padding: '140px 5% 70px', background: 'radial-gradient(ellipse at 50% 0%, rgba(139, 92, 246, 0.12) 0%, transparent 70%)', borderBottom: '1px solid var(--border)' }}>
         <div style={{ maxWidth: '1240px', margin: '0 auto', textAlign: 'center' }}>
           
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', borderRadius: '9999px', background: 'rgba(139, 92, 246, 0.1)', border: '1px solid rgba(139, 92, 246, 0.3)', color: '#8B5CF6', fontSize: '13px', fontWeight: '700', marginBottom: '24px', letterSpacing: '0.04em' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', borderRadius: '9999px', background: 'rgba(109, 40, 217, 0.1)', border: '1px solid rgba(109, 40, 217, 0.3)', color: '#6d28d9', fontSize: '13px', fontWeight: '700', marginBottom: '24px', letterSpacing: '0.04em' }}>
             <Sparkles size={15} />
             MOH-AI RECRUITER AI · AUTONOMOUS TALENT ACQUISITION AGENT
           </div>
 
           <h1 style={{ fontSize: 'clamp(32px, 5vw, 56px)', fontWeight: '900', lineHeight: 1.15, letterSpacing: '-0.03em', maxWidth: '980px', margin: '0 auto 24px' }}>
             Autonomous Talent Sourcing & Screening for{' '}
-            <span style={{ background: 'linear-gradient(135deg, #8B5CF6, #6366f1, #3b82f6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            <span style={{ color: '#6d28d9' }}>
               High-Velocity Engineering & Operations Teams
             </span>
           </h1>

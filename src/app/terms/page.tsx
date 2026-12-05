@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-[var(--bg)] py-24">
+    <div className="min-h-screen bg-[var(--bg)] py-24">
       <div className="inner max-w-3xl mx-auto">
         <h1 className="h2 mb-8">Terms of Service</h1>
         <div className="prose prose-invert prose-lg text-[var(--muted)]">
@@ -70,6 +70,6 @@ export default function TermsPage() {
           </p>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

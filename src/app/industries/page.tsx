@@ -45,7 +45,7 @@ export default function Industries() {
   ];
 
   return (
-    <main className="min-h-screen bg-[var(--bg)] pt-28 pb-16">
+    <div className="min-h-screen bg-[var(--bg)] pt-28 pb-16">
       <div className="inner" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 5%' }}>
         
         {/* Header Section */}
@@ -119,6 +119,6 @@ export default function Industries() {
 
       </div>
       <Footer />
-    </main>
+    </div>
   );
 }

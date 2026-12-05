@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Footer from '@/components/layout/footer';
+import { trackEvent } from '@/lib/analytics';
 import { 
   Calculator, 
   Factory, 
@@ -55,12 +56,12 @@ export default function EnterpriseRoiCalculatorPage() {
   const annualSalaryValueGained = Math.round((annualHoursAutomated / 160) * 35000);
 
   return (
-    <main className="min-h-screen bg-[var(--bg)] pt-28 pb-16 text-[var(--text)]">
+    <div className="min-h-screen bg-[var(--bg)] pt-28 pb-16 text-[var(--text)]">
       <div className="inner" style={{ maxWidth: '1240px', margin: '0 auto', padding: '0 5%' }}>
         
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', borderRadius: '9999px', background: 'rgba(2, 132, 199, 0.08)', border: '1px solid rgba(2, 132, 199, 0.25)', color: '#0284c7', fontSize: '13px', fontWeight: '700', marginBottom: '16px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', borderRadius: '9999px', background: 'rgba(3, 105, 161, 0.1)', border: '1px solid rgba(3, 105, 161, 0.25)', color: '#0369a1', fontSize: '13px', fontWeight: '700', marginBottom: '16px' }}>
             <Calculator size={14} />
             MOH-AI TECH · FINANCIAL IMPACT MODELER
           </div>
@@ -113,7 +114,7 @@ export default function EnterpriseRoiCalculatorPage() {
                 transition: 'all 0.2s'
               }}
             >
-              <FileCheck size={16} style={{ color: activeTab === 'taxflow' ? '#0284c7' : 'inherit' }} />
+              <FileCheck size={16} style={{ color: activeTab === 'taxflow' ? '#0369a1' : 'inherit' }} />
               TaxFlow CA & GST Reconciliation ROI
             </button>
           </div>
@@ -121,13 +122,13 @@ export default function EnterpriseRoiCalculatorPage() {
 
         {/* ================= TAB 1: INDUSTRIAL VISION INSPECTION ================= */}
         {activeTab === 'industrial' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: '32px', marginBottom: '48px', alignItems: 'start' }}>
+          <div className="grid-split-11-09" style={{ marginBottom: '48px', alignItems: 'start' }}>
             
             {/* Input Controls */}
             <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '32px', boxShadow: 'var(--shadow)' }}>
-              <h3 style={{ fontFamily: 'var(--syne)', fontSize: '18px', fontWeight: '800', marginBottom: '20px', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h2 style={{ fontFamily: 'var(--syne)', fontSize: '18px', fontWeight: '800', marginBottom: '20px', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Zap size={18} style={{ color: 'var(--accent)' }} /> Production Line Parameters
-              </h3>
+              </h2>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
                 {/* Parts per Hour */}
@@ -137,6 +138,7 @@ export default function EnterpriseRoiCalculatorPage() {
                     <span style={{ color: 'var(--accent)', fontWeight: '800' }}>{partsPerHour} parts/hr</span>
                   </div>
                   <input 
+                    aria-label="Production Speed in Parts per Hour"
                     type="range" 
                     min={50} 
                     max={2500} 
@@ -154,8 +156,10 @@ export default function EnterpriseRoiCalculatorPage() {
                 {/* Shifts & Hours */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div>
-                    <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--muted)', display: 'block', marginBottom: '6px' }}>Shifts / Day</label>
+                    <label htmlFor="roi-shifts-per-day" style={{ fontSize: '12px', fontWeight: '700', color: 'var(--muted)', display: 'block', marginBottom: '6px' }}>Shifts / Day</label>
                     <select 
+                      id="roi-shifts-per-day"
+                      name="shiftsPerDay"
                       value={shiftsPerDay} 
                       onChange={(e) => setShiftsPerDay(Number(e.target.value))}
                       style={{ width: '100%', padding: '10px', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text)', fontWeight: '600' }}
@@ -167,8 +171,10 @@ export default function EnterpriseRoiCalculatorPage() {
                   </div>
 
                   <div>
-                    <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--muted)', display: 'block', marginBottom: '6px' }}>Working Days / Month</label>
+                    <label htmlFor="roi-working-days" style={{ fontSize: '12px', fontWeight: '700', color: 'var(--muted)', display: 'block', marginBottom: '6px' }}>Working Days / Month</label>
                     <select 
+                      id="roi-working-days"
+                      name="workingDays"
                       value={workingDays} 
                       onChange={(e) => setWorkingDays(Number(e.target.value))}
                       style={{ width: '100%', padding: '10px', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text)', fontWeight: '600' }}
@@ -184,16 +190,17 @@ export default function EnterpriseRoiCalculatorPage() {
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '13px', fontWeight: '700' }}>
                     <span>Current Defect / Scrap Rate (%):</span>
-                    <span style={{ color: '#ef4444', fontWeight: '800' }}>{defectRate.toFixed(1)}%</span>
+                    <span style={{ color: '#b91c1c', fontWeight: '800' }}>{defectRate.toFixed(1)}%</span>
                   </div>
                   <input 
+                    aria-label="Current Defect or Scrap Rate Percentage"
                     type="range" 
                     min={0.5} 
                     max={10.0} 
                     step={0.1} 
                     value={defectRate} 
                     onChange={(e) => setDefectRate(Number(e.target.value))}
-                    style={{ width: '100%', accentColor: '#ef4444' }}
+                    style={{ width: '100%', accentColor: '#b91c1c' }}
                   />
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--muted)' }}>
                     <span>0.5% (High Precision)</span>
@@ -208,6 +215,7 @@ export default function EnterpriseRoiCalculatorPage() {
                     <span style={{ color: 'var(--text)', fontWeight: '800' }}>₹{scrapCostPerPart}</span>
                   </div>
                   <input 
+                    aria-label="Scrap or Rework Cost per Part in Rupees"
                     type="range" 
                     min={50} 
                     max={5000} 
@@ -229,6 +237,7 @@ export default function EnterpriseRoiCalculatorPage() {
                     <span style={{ color: 'var(--text)', fontWeight: '800' }}>{inspectorsPerShift} People</span>
                   </div>
                   <input 
+                    aria-label="Visual Inspectors per Shift"
                     type="range" 
                     min={1} 
                     max={8} 
@@ -246,13 +255,14 @@ export default function EnterpriseRoiCalculatorPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               
               {/* Highlight Card */}
-              <div style={{ background: 'var(--card)', border: '2px solid var(--accent)', borderRadius: '16px', padding: '32px', boxShadow: 'var(--shadow)', position: 'relative' }}>
-                <span style={{ position: 'absolute', top: '16px', right: '16px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', fontSize: '11px', fontWeight: '800', padding: '4px 10px', borderRadius: '9999px', letterSpacing: '0.04em' }}>
-                  ✓ ESTIMATED ANNUAL RECOVERY
-                </span>
-                
-                <div style={{ fontSize: '13px', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: '700', letterSpacing: '0.04em' }}>
-                  Potential Annual Scrap Savings
+              <div style={{ background: 'var(--card)', border: '2px solid var(--accent)', borderRadius: '16px', padding: '28px', boxShadow: 'var(--shadow)', position: 'relative' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                  <div style={{ fontSize: '13px', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: '700', letterSpacing: '0.04em' }}>
+                    Potential Annual Scrap Savings
+                  </div>
+                  <span style={{ background: 'rgba(4, 120, 87, 0.1)', color: '#047857', fontSize: '11px', fontWeight: '800', padding: '4px 10px', borderRadius: '9999px', letterSpacing: '0.04em' }}>
+                    ✓ ESTIMATED ANNUAL RECOVERY
+                  </span>
                 </div>
                 
                 <div style={{ fontSize: 'clamp(32px, 3.5vw, 44px)', fontWeight: '900', color: 'var(--text)', margin: '8px 0 16px', lineHeight: 1.1 }}>
@@ -263,7 +273,7 @@ export default function EnterpriseRoiCalculatorPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--muted)', textTransform: 'uppercase', fontWeight: '700' }}>Monthly Scrap Saved</div>
-                    <div style={{ fontSize: '18px', fontWeight: '800', color: '#10b981', marginTop: '4px' }}>
+                    <div style={{ fontSize: '18px', fontWeight: '800', color: '#047857', marginTop: '4px' }}>
                       ₹{(monthlySavingsWithAI / 1000).toFixed(0)}k / mo
                     </div>
                   </div>
@@ -292,20 +302,21 @@ export default function EnterpriseRoiCalculatorPage() {
                   <div style={{ fontSize: '20px', fontWeight: '900', color: 'var(--text)', marginTop: '4px' }}>
                     &lt; 50ms / part
                   </div>
-                  <div style={{ fontSize: '11px', color: '#10b981', marginTop: '2px' }}>Line-speed optical reject trigger</div>
+                  <div style={{ fontSize: '11px', color: '#047857', marginTop: '2px' }}>Line-speed optical reject trigger</div>
                 </div>
               </div>
 
               {/* Action Banner */}
               <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', textAlign: 'center' }}>
-                <h4 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '8px', color: 'var(--text)' }}>
+                <h3 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '8px', color: 'var(--text)' }}>
                   Ready to test VisionInspect on your sample components?
-                </h4>
+                </h3>
                 <p style={{ fontSize: '13px', color: 'var(--muted)', marginBottom: '16px', lineHeight: 1.5 }}>
                   Ship 10 parts to our Namakkal lab for a free camera feasibility report and sub-millimeter optical proof.
                 </p>
                 <Link
-                  href="/contact?service=visioninspect"
+                  href="/contact?service=visioninspect&source=roi-calculator"
+                  onClick={() => trackEvent('cta_click', { location: 'roi_industrial', annual_savings: annualSavingsWithAI })}
                   style={{ background: 'var(--accent)', color: '#fff', padding: '12px 24px', borderRadius: '8px', fontWeight: '700', fontSize: '14px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                 >
                   Book Free Plant Feasibility Assessment <ArrowRight size={16} />
@@ -319,22 +330,23 @@ export default function EnterpriseRoiCalculatorPage() {
 
         {/* ================= TAB 2: TAXFLOW CA & GST RECONCILIATION ================= */}
         {activeTab === 'taxflow' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: '32px', marginBottom: '48px', alignItems: 'start' }}>
+          <div className="grid-split-11-09" style={{ marginBottom: '48px', alignItems: 'start' }}>
             
             {/* Input Controls */}
             <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '32px', boxShadow: 'var(--shadow)' }}>
-              <h3 style={{ fontFamily: 'var(--syne)', fontSize: '18px', fontWeight: '800', marginBottom: '20px', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Coins size={18} style={{ color: '#0284c7' }} /> CA Practice & Tax Billing Scope
-              </h3>
+              <h2 style={{ fontFamily: 'var(--syne)', fontSize: '18px', fontWeight: '800', marginBottom: '20px', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Coins size={18} style={{ color: '#0369a1' }} /> CA Practice & Tax Billing Scope
+              </h2>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
                 {/* Monthly Vendor Invoices */}
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '13px', fontWeight: '700' }}>
                     <span>Monthly Vendor Invoices Processed:</span>
-                    <span style={{ color: '#0284c7', fontWeight: '800' }}>{monthlyInvoices} Invoices / mo</span>
+                    <span style={{ color: '#0369a1', fontWeight: '800' }}>{monthlyInvoices} Invoices / mo</span>
                   </div>
                   <input 
+                    aria-label="Monthly Vendor Invoices Processed"
                     type="range" 
                     min={100} 
                     max={5000} 
@@ -358,6 +370,7 @@ export default function EnterpriseRoiCalculatorPage() {
                     </span>
                   </div>
                   <input 
+                    aria-label="Average Monthly Input Tax Credit Claimed"
                     type="range" 
                     min={200000} 
                     max={20000000} 
@@ -379,6 +392,7 @@ export default function EnterpriseRoiCalculatorPage() {
                     <span style={{ color: 'var(--text)', fontWeight: '800' }}>{accountsTeamSize} Staff Members</span>
                   </div>
                   <input 
+                    aria-label="Accounts or CA Staff handling Reconciliation"
                     type="range" 
                     min={1} 
                     max={12} 
@@ -400,13 +414,14 @@ export default function EnterpriseRoiCalculatorPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               
               {/* Highlight Card */}
-              <div style={{ background: 'var(--card)', border: '2px solid #0284c7', borderRadius: '16px', padding: '32px', boxShadow: 'var(--shadow)', position: 'relative' }}>
-                <span style={{ position: 'absolute', top: '16px', right: '16px', background: 'rgba(2, 132, 199, 0.1)', color: '#0284c7', fontSize: '11px', fontWeight: '800', padding: '4px 10px', borderRadius: '9999px', letterSpacing: '0.04em' }}>
-                  ✓ ANNUAL TAX RECOVERY
-                </span>
-                
-                <div style={{ fontSize: '13px', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: '700', letterSpacing: '0.04em' }}>
-                  ITC Protected from Disallowance
+              <div style={{ background: 'var(--card)', border: '2px solid #0369a1', borderRadius: '16px', padding: '28px', boxShadow: 'var(--shadow)', position: 'relative' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                  <div style={{ fontSize: '13px', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: '700', letterSpacing: '0.04em' }}>
+                    ITC Protected from Disallowance
+                  </div>
+                  <span style={{ background: 'rgba(3, 105, 161, 0.1)', color: '#0369a1', fontSize: '11px', fontWeight: '800', padding: '4px 10px', borderRadius: '9999px', letterSpacing: '0.04em' }}>
+                    ✓ ANNUAL TAX RECOVERY
+                  </span>
                 </div>
                 
                 <div style={{ fontSize: 'clamp(32px, 3.5vw, 44px)', fontWeight: '900', color: 'var(--text)', margin: '8px 0 16px', lineHeight: 1.1 }}>
@@ -417,14 +432,14 @@ export default function EnterpriseRoiCalculatorPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--muted)', textTransform: 'uppercase', fontWeight: '700' }}>Reconciliation Hours Saved</div>
-                    <div style={{ fontSize: '18px', fontWeight: '800', color: '#10b981', marginTop: '4px' }}>
+                    <div style={{ fontSize: '18px', fontWeight: '800', color: '#047857', marginTop: '4px' }}>
                       {annualHoursAutomated.toLocaleString()} hrs / yr
                     </div>
                   </div>
 
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--muted)', textTransform: 'uppercase', fontWeight: '700' }}>Team Bandwidth Equivalent</div>
-                    <div style={{ fontSize: '18px', fontWeight: '800', color: '#0284c7', marginTop: '4px' }}>
+                    <div style={{ fontSize: '18px', fontWeight: '800', color: '#0369a1', marginTop: '4px' }}>
                       ₹{(annualSalaryValueGained / 100000).toFixed(1)} Lakhs
                     </div>
                   </div>
@@ -446,23 +461,24 @@ export default function EnterpriseRoiCalculatorPage() {
                   <div style={{ fontSize: '20px', fontWeight: '900', color: 'var(--text)', marginTop: '4px' }}>
                     1-Click WhatsApp
                   </div>
-                  <div style={{ fontSize: '11px', color: '#10b981', marginTop: '2px' }}>Automated vendor reminder notices</div>
+                  <div style={{ fontSize: '11px', color: '#047857', marginTop: '2px' }}>Automated vendor reminder notices</div>
                 </div>
               </div>
 
               {/* Action Banner */}
               <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', textAlign: 'center' }}>
-                <h4 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '8px', color: 'var(--text)' }}>
+                <h3 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '8px', color: 'var(--text)' }}>
                   Experience TaxFlow Live On Screen
-                </h4>
+                </h3>
                 <p style={{ fontSize: '13px', color: 'var(--muted)', marginBottom: '16px', lineHeight: 1.5 }}>
                   Watch our full 3-minute screencast video showing batch invoice OCR and GSTR-2B ITC matching in real time.
                 </p>
                 <Link
-                  href="/taxflow"
-                  style={{ background: '#0284c7', color: '#fff', padding: '12px 24px', borderRadius: '8px', fontWeight: '700', fontSize: '14px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                  href="/contact?service=taxflow&source=roi-calculator"
+                  onClick={() => trackEvent('cta_click', { location: 'roi_taxflow', annual_itc_saved: annualSavedItc })}
+                  style={{ background: '#0369a1', color: '#fff', padding: '12px 24px', borderRadius: '8px', fontWeight: '700', fontSize: '14px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                 >
-                  Watch 3-Min Live Video Demo <ArrowRight size={16} />
+                  Book TaxFlow Pilot Demo <ArrowRight size={16} />
                 </Link>
               </div>
 
@@ -473,6 +489,6 @@ export default function EnterpriseRoiCalculatorPage() {
 
       </div>
       <Footer />
-    </main>
+    </div>
   );
 }

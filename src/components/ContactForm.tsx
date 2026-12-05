@@ -5,11 +5,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion } from 'framer-motion';
+import { getLeadAttribution, trackEvent } from '@/lib/analytics';
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Name is required'),
   company: z.string().min(2, 'Company name is required'),
   email: z.string().email('Valid email is required'),
+  phone: z.string().max(30, 'Phone number is too long').optional(),
   country: z.string().optional(),
   companySize: z.string().min(1, 'Please select your company size'),
   solutionType: z.string().min(1, 'Please select what type of solution you are interested in'),
@@ -37,6 +39,7 @@ export function ContactForm() {
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
+      phone: '',
       country: 'India',
       companySize: '',
       solutionType: '',
@@ -54,10 +57,14 @@ export function ContactForm() {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const pathParam = params.get('path');
-      if (pathParam === 'industrial') {
+      const serviceParam = params.get('service');
+      if (pathParam === 'industrial' || serviceParam === 'visioninspect' || serviceParam === 'machinaguard') {
         setValue('solutionType', 'Industrial AI');
-      } else if (pathParam === 'solutions') {
+      } else if (pathParam === 'solutions' || serviceParam === 'hr-recruiter' || serviceParam === 'documind' || serviceParam === 'lexiguard') {
         setValue('solutionType', 'AI Product Engineering');
+      } else if (serviceParam === 'taxflow' || serviceParam === 'quickinvoice' || serviceParam === 'whatsapp-autodesk') {
+        setValue('solutionType', 'AI Automation');
+        setValue('projectType', 'AI Agent');
       }
     }
   }, [setValue]);
@@ -66,8 +73,12 @@ export function ContactForm() {
     setIsSubmitting(true);
     setErrorMsg('');
     try {
+      const attribution = getLeadAttribution();
       // Build a comprehensive message layout consolidating the dynamic path properties
       let operationalDetails = `Company Size: ${data.companySize}\nSolution Type Selected: ${data.solutionType}\n`;
+      if (data.phone?.trim()) {
+        operationalDetails += `Phone / WhatsApp: ${data.phone.trim()}\n`;
+      }
       
       if (data.solutionType === 'Industrial AI') {
         operationalDetails += `Industry: ${data.industry || 'Not Selected'}\n`;
@@ -78,6 +89,10 @@ export function ContactForm() {
       }
       
       operationalDetails += `\nAdditional Details:\n${data.details}`;
+      operationalDetails += `\n\nLead Attribution:\nSource Page: ${attribution.sourcePage}\nReferrer: ${attribution.referrer}`;
+      if (attribution.utmSource) {
+        operationalDetails += `\nUTM Source: ${attribution.utmSource} | Medium: ${attribution.utmMedium} | Campaign: ${attribution.utmCampaign}`;
+      }
 
       const payload = {
         name: data.name,
@@ -98,8 +113,15 @@ export function ContactForm() {
         throw new Error('Failed to send message');
       }
       
+      trackEvent('generate_lead', {
+        solution_type: data.solutionType,
+        company_size: data.companySize,
+        source_page: attribution.sourcePage,
+      });
+
       setIsSuccess(true);
       reset({
+        phone: '',
         country: 'India',
         companySize: '',
         solutionType: '',
@@ -147,57 +169,79 @@ export function ContactForm() {
       <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
         
         {/* Name and Company */}
-        <div className="f2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Your name *</label>
+        <div className="f2col">
+          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+            <label htmlFor="contact-name" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Your name *</label>
             <input 
+              id="contact-name"
               type="text" 
+              autoComplete="name"
               placeholder="Your name" 
               {...register('name')} 
               style={{ borderColor: errors.name ? '#ef4444' : undefined, padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)' }}
             />
-            {errors.name && <span style={{ color: '#ef4444', fontSize: '12px' }}>{errors.name.message}</span>}
+            {errors.name && <span style={{ color: '#b91c1c', fontSize: '12px' }}>{errors.name.message}</span>}
           </div>
-          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Company name *</label>
+          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+            <label htmlFor="contact-company" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Company name *</label>
             <input 
+              id="contact-company"
               type="text" 
+              autoComplete="organization"
               placeholder="Company name" 
               {...register('company')} 
               style={{ borderColor: errors.company ? '#ef4444' : undefined, padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)' }}
             />
-            {errors.company && <span style={{ color: '#ef4444', fontSize: '12px' }}>{errors.company.message}</span>}
+            {errors.company && <span style={{ color: '#b91c1c', fontSize: '12px' }}>{errors.company.message}</span>}
           </div>
         </div>
         
-        {/* Email and Country */}
-        <div className="f2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Email *</label>
+        {/* Email and Phone / WhatsApp */}
+        <div className="f2col">
+          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+            <label htmlFor="contact-email" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Email *</label>
             <input 
+              id="contact-email"
               type="email" 
+              autoComplete="email"
               placeholder="your@email.com" 
               {...register('email')} 
               style={{ borderColor: errors.email ? '#ef4444' : undefined, padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)' }}
             />
-            {errors.email && <span style={{ color: '#ef4444', fontSize: '12px' }}>{errors.email.message}</span>}
+            {errors.email && <span style={{ color: '#b91c1c', fontSize: '12px' }}>{errors.email.message}</span>}
           </div>
-          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Country</label>
+          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+            <label htmlFor="contact-phone" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>WhatsApp / Phone (Optional)</label>
             <input 
-              type="text" 
-              placeholder="India, United States, etc." 
-              {...register('country')} 
+              id="contact-phone"
+              type="tel" 
+              autoComplete="tel"
+              placeholder="+91 98765 43210" 
+              {...register('phone')} 
               style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)' }}
             />
           </div>
         </div>
 
+        {/* Country */}
+        <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+          <label htmlFor="contact-country" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Country</label>
+          <input 
+            id="contact-country"
+            type="text" 
+            autoComplete="country-name"
+            placeholder="India, United States, etc." 
+            {...register('country')} 
+            style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)' }}
+          />
+        </div>
+
         {/* Company Size and Solution Type */}
-        <div className="f2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Company Size *</label>
+        <div className="f2col">
+          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+            <label htmlFor="contact-company-size" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Company Size *</label>
             <select 
+              id="contact-company-size"
               {...register('companySize')}
               style={{ borderColor: errors.companySize ? '#ef4444' : undefined, padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)' }}
             >
@@ -207,12 +251,13 @@ export function ContactForm() {
               <option value="Medium Business">Medium Business</option>
               <option value="Enterprise">Enterprise</option>
             </select>
-            {errors.companySize && <span style={{ color: '#ef4444', fontSize: '12px' }}>{errors.companySize.message}</span>}
+            {errors.companySize && <span style={{ color: '#b91c1c', fontSize: '12px' }}>{errors.companySize.message}</span>}
           </div>
 
-          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Interested in *</label>
+          <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+            <label htmlFor="contact-solution-type" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Interested in *</label>
             <select 
+              id="contact-solution-type"
               {...register('solutionType')}
               style={{ borderColor: errors.solutionType ? '#ef4444' : undefined, padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)' }}
             >
@@ -223,7 +268,7 @@ export function ContactForm() {
               <option value="Research Collaboration">Research Collaboration</option>
               <option value="Other">Other</option>
             </select>
-            {errors.solutionType && <span style={{ color: '#ef4444', fontSize: '12px' }}>{errors.solutionType.message}</span>}
+            {errors.solutionType && <span style={{ color: '#b91c1c', fontSize: '12px' }}>{errors.solutionType.message}</span>}
           </div>
         </div>
 
@@ -234,10 +279,11 @@ export function ContactForm() {
             animate={{ opacity: 1, height: 'auto' }}
             style={{ display: 'flex', flexDirection: 'column', gap: '16px', background: 'var(--bg2)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border)' }}
           >
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Industry *</label>
+            <div className="f2col">
+              <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+                <label htmlFor="contact-industry" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Industry *</label>
                 <select 
+                  id="contact-industry"
                   {...register('industry')}
                   style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)' }}
                 >
@@ -251,9 +297,10 @@ export function ContactForm() {
                 </select>
               </div>
 
-              <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Primary Challenge *</label>
+              <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+                <label htmlFor="contact-challenge" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Primary Challenge *</label>
                 <select 
+                  id="contact-challenge"
                   {...register('challenge')}
                   style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)' }}
                 >
@@ -266,9 +313,10 @@ export function ContactForm() {
               </div>
             </div>
 
-            <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Interested in Industrial AI Pilot? *</label>
+            <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+              <label htmlFor="contact-pilot" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Interested in Industrial AI Pilot? *</label>
               <select 
+                id="contact-pilot"
                 {...register('pilot')}
                 style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)' }}
               >
@@ -287,9 +335,10 @@ export function ContactForm() {
             animate={{ opacity: 1, height: 'auto' }}
             style={{ display: 'flex', flexDirection: 'column', gap: '16px', background: 'var(--bg2)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border)' }}
           >
-            <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Project Type *</label>
+            <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+              <label htmlFor="contact-project-type" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Project Type *</label>
               <select 
+                id="contact-project-type"
                 {...register('projectType')}
                 style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)' }}
               >
@@ -306,14 +355,15 @@ export function ContactForm() {
         )}
 
         {/* Additional Details */}
-        <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Details of Your Operations / Challenge *</label>
+        <div className="frow" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: 0 }}>
+          <label htmlFor="contact-details" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text)' }}>Details of Your Operations / Challenge *</label>
           <textarea 
+            id="contact-details"
             placeholder="Please detail your machinery types, sensor log sets, operational parameters, or custom product requirements."
             {...register('details')}
             style={{ borderColor: errors.details ? '#ef4444' : undefined, padding: '10px', borderRadius: '8px', border: '1px solid var(--border2)', background: 'var(--bg)', color: 'var(--text)', minHeight: '100px', resize: 'vertical' }}
           ></textarea>
-          {errors.details && <span style={{ color: '#ef4444', fontSize: '12px' }}>{errors.details.message}</span>}
+          {errors.details && <span style={{ color: '#b91c1c', fontSize: '12px' }}>{errors.details.message}</span>}
         </div>
 
         <button 

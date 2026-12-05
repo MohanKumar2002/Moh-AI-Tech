@@ -16,7 +16,7 @@ import {
 
 export default function ChennaiAutoClusterPage() {
   return (
-    <main className="min-h-screen bg-[var(--bg)] pt-28 pb-16 text-[var(--text)]">
+    <div className="min-h-screen bg-[var(--bg)] pt-28 pb-16 text-[var(--text)]">
       <div className="inner" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 5%' }}>
         
         {/* Breadcrumb / Region Tag */}
@@ -151,6 +151,6 @@ export default function ChennaiAutoClusterPage() {
 
       </div>
       <Footer />
-    </main>
+    </div>
   );
 }

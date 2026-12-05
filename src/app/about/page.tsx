@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-[var(--bg)] pt-28 pb-16">
+    <div className="min-h-screen bg-[var(--bg)] pt-28 pb-16">
       <div className="inner" style={{ maxWidth: '900px', margin: '0 auto', padding: '0 5%' }}>
         <div style={{ textAlign: 'center', marginBottom: '48px' }}>
           <span className="tag">Our Story</span>
@@ -78,6 +78,6 @@ export default function AboutPage() {
         </div>
       </div>
       <Footer />
-    </main>
+    </div>
   );
 }

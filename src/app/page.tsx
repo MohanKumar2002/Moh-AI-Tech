@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { useLanguage } from '@/components/i18n-provider';
 import { ContactForm } from '@/components/ContactForm';
 import Footer from '@/components/layout/footer';
-import { Check, ArrowRight, Shield, Layers, HelpCircle, User, Cpu, BarChart3, Settings, Factory, Bot, Zap, Briefcase, FileText } from 'lucide-react';
+import { Check, ArrowRight, Shield, HelpCircle, User, Cpu, BarChart3, Settings, Factory, Bot, Zap, MessageSquare } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 
 export default function Home() {
   const { t } = useLanguage();
@@ -30,26 +31,46 @@ export default function Home() {
       <section id="hero" style={{ background: 'var(--bg)', minHeight: '90vh', display: 'flex', alignItems: 'center', paddingTop: '120px', paddingBottom: '60px', overflow: 'hidden' }}>
         <div className="hero-glow hero-glow-1"></div>
         <div className="hero-glow hero-glow-2"></div>
-        <div className="hero-inner" style={{ maxWidth: '1400px', margin: '0 auto', display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '48px', alignItems: 'center', padding: '0 5%' }}>
+        <div className="hero-inner grid-hero">
           <div className="hero-content">
             <div className="hero-badge fu" style={{ background: 'rgba(0, 102, 204, 0.08)', border: '1px solid rgba(0, 102, 204, 0.15)', padding: '6px 14px', borderRadius: '50px', fontSize: '13px', color: 'var(--accent-l)', display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '24px', fontWeight: '600' }}>
               <span className="badge-pulse" style={{ width: '7px', height: '7px', background: '#0066CC', borderRadius: '50%', display: 'inline-block' }}></span>
               <span>{t('hero_badge')}</span>
             </div>
-            <h1 className="hero-h1 fu d1" style={{ fontFamily: 'var(--syne)', fontSize: 'clamp(36px, 4.5vw, 52px)', fontWeight: '800', lineHeight: '1.15', color: 'var(--text)', marginBottom: '24px', letterSpacing: '-1.5px' }}>
+            <h1 className="hero-h1 fu d1" style={{ fontFamily: 'var(--syne)', fontSize: 'clamp(32px, 4.5vw, 52px)', fontWeight: '800', lineHeight: '1.15', color: 'var(--text)', marginBottom: '24px', letterSpacing: '-1.5px' }}>
               {t('hero_h1')}
             </h1>
             <p className="hero-sub fu d2" style={{ fontSize: '17px', color: 'var(--muted)', lineHeight: '1.65', marginBottom: '32px', maxWidth: '620px' }}>
               {t('hero_sub')}
             </p>
             
-            <div className="hero-btns fu d3" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '32px' }}>
-              <Link href="/contact" className="btn-primary" style={{ background: 'var(--grad)', color: '#fff', padding: '14px 28px', borderRadius: '8px', textDecoration: 'none', fontWeight: '600', fontSize: '15px', display: 'inline-flex', alignItems: 'center', gap: '8px', transition: 'all 0.2s', boxShadow: '0 4px 12px rgba(0, 102, 204, 0.15)' }}>
+            <div className="hero-btns fu d3" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '32px' }}>
+              <Link
+                href="/contact"
+                onClick={() => trackEvent('cta_click', { location: 'hero_primary', label: 'request_ai_assessment' })}
+                className="btn-primary"
+                style={{ background: 'var(--grad)', color: '#fff', padding: '14px 26px', borderRadius: '8px', textDecoration: 'none', fontWeight: '600', fontSize: '15px', display: 'inline-flex', alignItems: 'center', gap: '8px', transition: 'all 0.2s', boxShadow: '0 4px 12px rgba(0, 102, 204, 0.15)' }}
+              >
                 {t('hero_cta1')} <ArrowRight size={16} />
               </Link>
-              <Link href="/technology" className="btn-ghost" style={{ border: '1px solid var(--border2)', color: 'var(--text)', padding: '14px 28px', borderRadius: '8px', textDecoration: 'none', fontWeight: '500', fontSize: '15px', display: 'inline-flex', alignItems: 'center', transition: 'all 0.2s' }}>
-                {t('hero_cta2')}
+              <Link
+                href="/tools/quickinvoice"
+                onClick={() => trackEvent('cta_click', { location: 'hero_secondary', label: 'try_free_tools' })}
+                className="btn-ghost"
+                style={{ border: '1px solid var(--border2)', color: 'var(--text)', padding: '14px 24px', borderRadius: '8px', textDecoration: 'none', fontWeight: '600', fontSize: '15px', display: 'inline-flex', alignItems: 'center', gap: '8px', transition: 'all 0.2s' }}
+              >
+                Try Free AI Tools
               </Link>
+              <a
+                href="https://wa.me/919566852700?text=Hi%20Mohan%2C%20I%20visited%20moh-ai-tech.com%20and%20want%20to%20discuss%20an%20AI%20project."
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent('whatsapp_click', { location: 'hero' })}
+                className="btn-ghost"
+                style={{ border: '1px solid rgba(4, 120, 87, 0.3)', color: '#047857', background: 'rgba(16, 185, 129, 0.08)', padding: '14px 22px', borderRadius: '8px', textDecoration: 'none', fontWeight: '600', fontSize: '15px', display: 'inline-flex', alignItems: 'center', gap: '8px', transition: 'all 0.2s' }}
+              >
+                <MessageSquare size={16} /> WhatsApp Founder
+              </a>
             </div>
 
             {/* Trust Signals */}
@@ -94,7 +115,7 @@ export default function Home() {
             </h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: '32px', alignItems: 'stretch' }}>
+          <div className="grid-split-11-09">
             {/* Pathway 1: Industrial AI (Primary Focus - visually dominant) */}
             <div className="card fu" style={{ background: 'var(--card)', border: '2px solid var(--accent-l)', borderRadius: '16px', padding: '40px', boxShadow: '0 8px 30px rgba(0, 102, 204, 0.06)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
               <div style={{ position: 'absolute', top: '20px', right: '20px', background: 'var(--accent-l)', color: '#FFFFFF', fontSize: '11px', fontWeight: '800', padding: '4px 10px', borderRadius: '4px', letterSpacing: '1px' }}>
@@ -167,7 +188,7 @@ export default function Home() {
       {/* ===== WHY START WITH INDUSTRIAL AI SECTION ===== */}
       <section id="why-industrial-ai" style={{ background: 'var(--bg)', padding: '80px 0', borderTop: '1px solid var(--border)' }}>
         <div className="inner" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 5%' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '48px', alignItems: 'center' }}>
+          <div className="grid-split-1-1">
             <div className="fu">
               <span className="tag">Strategic Rationale</span>
               <h2 className="h2" style={{ fontFamily: 'var(--syne)', fontWeight: '700', letterSpacing: '-1px', color: 'var(--text)', marginBottom: '16px' }}>
@@ -177,14 +198,14 @@ export default function Home() {
                 Manufacturing is one of the largest opportunities for practical AI adoption. Unlike purely transactional software sectors, factories already run physical, data-rich processes that are prime for optimization.
               </p>
               <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '12px', padding: '24px' }}>
-                <h4 style={{ fontWeight: '700', marginBottom: '8px' }}>The Opportunity</h4>
+                <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '8px' }}>The Opportunity</h3>
                 <p style={{ fontSize: '14px', color: 'var(--muted)' }}>
                   By applying targeted computer vision and time-series model architectures to existing shop-floor infrastructure, factories can achieve immediate, measurable cost drops without requiring large-scale hardware replacement.
                 </p>
               </div>
             </div>
 
-            <div className="fu d1" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div className="fu d1 grid-2x2">
               {[
                 { title: 'Machines', icon: <Settings size={20} />, text: 'Existing automated units produce rich telemetry feeds.' },
                 { title: 'Production Data', icon: <BarChart3 size={20} />, text: 'Factories collect sensory and inspection logs already.' },
@@ -193,7 +214,7 @@ export default function Home() {
               ].map((item, idx) => (
                 <div key={idx} style={{ padding: '24px', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '12px' }}>
                   <div style={{ color: 'var(--accent-l)', marginBottom: '12px' }}>{item.icon}</div>
-                  <h4 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text)', marginBottom: '6px' }}>{item.title}</h4>
+                  <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text)', marginBottom: '6px' }}>{item.title}</h3>
                   <p style={{ fontSize: '13px', color: 'var(--muted)', lineHeight: '1.5' }}>{item.text}</p>
                 </div>
               ))}
@@ -206,7 +227,7 @@ export default function Home() {
       <section id="free-tools" style={{ background: 'var(--bg)', padding: '72px 0', borderTop: '1px solid var(--border)' }}>
         <div className="inner" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 5%' }}>
           <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-            <span className="tag" style={{ background: 'rgba(2, 132, 199, 0.08)', color: '#0284c7' }}>
+            <span className="tag" style={{ background: 'rgba(3, 105, 161, 0.1)', color: '#0369a1' }}>
               Instant Engineering Utilities
             </span>
             <h2 className="h2" style={{ fontFamily: 'var(--syne)', fontWeight: '800', letterSpacing: '-1px', color: 'var(--text)', margin: '8px 0' }}>
@@ -217,12 +238,12 @@ export default function Home() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
+          <div className="grid-auto-cards">
             
             {/* Tool 1: QuickInvoice */}
-            <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '36px', boxShadow: 'var(--shadow)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '32px', boxShadow: 'var(--shadow)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
-                <div style={{ display: 'inline-flex', padding: '4px 10px', borderRadius: '6px', background: 'rgba(2, 132, 199, 0.1)', color: '#0284c7', fontSize: '11px', fontWeight: '800', marginBottom: '16px', textTransform: 'uppercase' }}>
+                <div style={{ display: 'inline-flex', padding: '4px 10px', borderRadius: '6px', background: 'rgba(3, 105, 161, 0.1)', color: '#0369a1', fontSize: '11px', fontWeight: '800', marginBottom: '16px', textTransform: 'uppercase' }}>
                   ⚡ Free Web Utility
                 </div>
                 <h3 style={{ fontFamily: 'var(--syne)', fontSize: '20px', fontWeight: '800', color: 'var(--text)', marginBottom: '8px' }}>
@@ -234,6 +255,7 @@ export default function Home() {
               </div>
               <Link 
                 href="/tools/quickinvoice" 
+                onClick={() => trackEvent('tool_launch_click', { tool: 'quickinvoice', location: 'homepage' })}
                 style={{ background: 'var(--accent)', color: '#fff', padding: '12px 20px', borderRadius: '8px', fontWeight: '700', fontSize: '14px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
               >
                 Launch Free Invoice Extractor <ArrowRight size={15} />
@@ -241,9 +263,9 @@ export default function Home() {
             </div>
 
             {/* Tool 2: ROI Calculator */}
-            <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '36px', boxShadow: 'var(--shadow)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '32px', boxShadow: 'var(--shadow)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
-                <div style={{ display: 'inline-flex', padding: '4px 10px', borderRadius: '6px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', fontSize: '11px', fontWeight: '800', marginBottom: '16px', textTransform: 'uppercase' }}>
+                <div style={{ display: 'inline-flex', padding: '4px 10px', borderRadius: '6px', background: 'rgba(4, 120, 87, 0.1)', color: '#047857', fontSize: '11px', fontWeight: '800', marginBottom: '16px', textTransform: 'uppercase' }}>
                   📊 Financial Impact Modeler
                 </div>
                 <h3 style={{ fontFamily: 'var(--syne)', fontSize: '20px', fontWeight: '800', color: 'var(--text)', marginBottom: '8px' }}>
@@ -255,6 +277,7 @@ export default function Home() {
               </div>
               <Link 
                 href="/tools/roi-calculator" 
+                onClick={() => trackEvent('tool_launch_click', { tool: 'roi_calculator', location: 'homepage' })}
                 style={{ background: 'var(--card)', color: 'var(--text)', border: '1px solid var(--border2)', padding: '12px 20px', borderRadius: '8px', fontWeight: '700', fontSize: '14px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
               >
                 Calculate Plant & Tax ROI <ArrowRight size={15} />
@@ -262,9 +285,9 @@ export default function Home() {
             </div>
 
             {/* Tool 3: Regional Hubs */}
-            <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '36px', boxShadow: 'var(--shadow)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '32px', boxShadow: 'var(--shadow)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
-                <div style={{ display: 'inline-flex', padding: '4px 10px', borderRadius: '6px', background: 'rgba(124, 58, 237, 0.1)', color: '#7c3aed', fontSize: '11px', fontWeight: '800', marginBottom: '16px', textTransform: 'uppercase' }}>
+                <div style={{ display: 'inline-flex', padding: '4px 10px', borderRadius: '6px', background: 'rgba(109, 40, 217, 0.1)', color: '#6d28d9', fontSize: '11px', fontWeight: '800', marginBottom: '16px', textTransform: 'uppercase' }}>
                   🏭 Tamil Nadu Hubs
                 </div>
                 <h3 style={{ fontFamily: 'var(--syne)', fontSize: '20px', fontWeight: '800', color: 'var(--text)', marginBottom: '8px' }}>
@@ -307,7 +330,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px' }}>
+          <div className="grid-split-1-1-gap32">
             {/* Target A: Industrial AI */}
             <div className="card" style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '36px', boxShadow: 'var(--shadow)' }}>
               <h3 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text)', borderBottom: '1px solid var(--border)', paddingBottom: '16px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -374,7 +397,7 @@ export default function Home() {
       {/* ===== PROBLEMS WE SOLVE ===== */}
       <section id="problems" style={{ background: 'var(--bg)', padding: '80px 0', borderTop: '1px solid var(--border)' }}>
         <div className="inner" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 5%' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: '48px', alignItems: 'center' }}>
+          <div className="grid-split-1-12">
             <div className="fu">
               <span className="tag">Factory Friction</span>
               <h2 className="h2" style={{ fontFamily: 'var(--syne)', fontWeight: '700', letterSpacing: '-1px', color: 'var(--text)' }}>
@@ -387,21 +410,21 @@ export default function Home() {
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: 'rgba(0, 102, 204, 0.1)', color: 'var(--accent-l)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontWeight: '700' }}>!</div>
                   <div>
-                    <h4 style={{ fontWeight: '700', color: 'var(--text)' }}>Quality Control Inspection Gaps</h4>
+                    <h3 style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text)' }}>Quality Control Inspection Gaps</h3>
                     <p style={{ fontSize: '14px', color: 'var(--muted)' }}>Manual optical testing misses minor anomalies, driving up factory scrap rates.</p>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: 'rgba(0, 102, 204, 0.1)', color: 'var(--accent-l)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontWeight: '700' }}>!</div>
                   <div>
-                    <h4 style={{ fontWeight: '700', color: 'var(--text)' }}>Reactive Machine Downtime</h4>
+                    <h3 style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text)' }}>Reactive Machine Downtime</h3>
                     <p style={{ fontSize: '14px', color: 'var(--muted)' }}>Waiting for components to fail results in costly production stalls.</p>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: 'rgba(0, 102, 204, 0.1)', color: 'var(--accent-l)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontWeight: '700' }}>!</div>
                   <div>
-                    <h4 style={{ fontWeight: '700', color: 'var(--text)' }}>Unused Operational Data</h4>
+                    <h3 style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text)' }}>Unused Operational Data</h3>
                     <p style={{ fontSize: '14px', color: 'var(--muted)' }}>Machinery log files and sensor telemetry remain archived without adding value.</p>
                   </div>
                 </div>
@@ -412,7 +435,7 @@ export default function Home() {
               {[
                 { label: 'Optical Sorting Defects', text: 'Quality sorting relies on slow manual oversight.', solution: 'Moh-AI Vision inspection checks defects in under 80ms.' },
                 { label: 'Unplanned Telemetry Stalls', text: 'Wear is undetected until machinery breaks.', solution: 'Moh-AI Predict outputs early alerts from time-series models.' },
-                { label: 'Manual PDF Manual Queries', text: 'Operators waste hours searching manuals during failures.', solution: 'Moh-AI Factory Intelligence RAG extracts answers instantly.' }
+                { label: 'Manual PDF & SOP Queries', text: 'Operators waste hours searching manuals during failures.', solution: 'Moh-AI Factory Intelligence RAG extracts answers instantly.' }
               ].map((item, idx) => (
                 <div key={idx} style={{ background: 'var(--bg2)', padding: '24px', borderRadius: '12px', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <span style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--muted)', fontWeight: '600' }}>{item.label}</span>
@@ -440,7 +463,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '32px', marginBottom: '56px' }}>
+          <div className="grid-auto-outcomes">
             {[
               {
                 title: 'Reduce Quality Inspection Time',
@@ -469,9 +492,9 @@ export default function Home() {
           </div>
 
           {/* Potential Impact Areas Checklist */}
-          <div className="fu" style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '36px' }}>
-            <h4 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text)', marginBottom: '24px', textAlign: 'center' }}>Potential Impact Areas:</h4>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
+          <div className="fu" style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '32px' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text)', marginBottom: '24px', textAlign: 'center' }}>Potential Impact Areas:</h3>
+            <div className="grid-auto-impact">
               {[
                 'Less manual inspection effort',
                 'Faster defect identification',
@@ -490,7 +513,7 @@ export default function Home() {
       {/* ===== PILOT PROGRAM SECTION ===== */}
       <section id="pilot" style={{ background: 'var(--bg)', padding: '80px 0', borderTop: '1px solid var(--border)' }}>
         <div className="inner" style={{ maxWidth: '1000px', margin: '0 auto', padding: '0 5%' }}>
-          <div style={{ background: 'var(--card)', border: '1px solid var(--border2)', borderRadius: '20px', padding: '48px', textAlign: 'center', boxShadow: 'var(--shadow)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }} className="fu">
+          <div style={{ background: 'var(--card)', border: '1px solid var(--border2)', borderRadius: '20px', padding: '36px 24px', textAlign: 'center', boxShadow: 'var(--shadow)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }} className="fu">
             <span className="tag" style={{ background: 'rgba(0, 102, 204, 0.08)', color: 'var(--accent-l)' }}>Co-Innovation</span>
             <h2 className="h2" style={{ fontFamily: 'var(--syne)', fontWeight: '700', letterSpacing: '-1px', color: 'var(--text)', margin: 0 }}>
               {t('pilot_program_title')}
@@ -499,7 +522,7 @@ export default function Home() {
               We partner with selected manufacturing companies to solve one real operational problem using custom AI. Develop, test, and measure ROI before deployment.
             </p>
             
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', width: '100%', margin: '24px 0' }}>
+            <div className="grid-auto-pilot">
               {[
                 { title: '1. Factory Assessment', text: 'Identify inspection or telemetry bottlenecks.' },
                 { title: '2. Data Evaluation', text: 'Evaluate image files or sensor logs.' },
@@ -508,7 +531,7 @@ export default function Home() {
                 { title: '5. ROI Performance', text: 'Analyze defect sorting and downtime drop.' }
               ].map((step, idx) => (
                 <div key={idx} style={{ padding: '16px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--bg2)' }}>
-                  <h4 style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text)' }}>{step.title}</h4>
+                  <h3 style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text)' }}>{step.title}</h3>
                   <p style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '4px', lineHeight: '1.4' }}>{step.text}</p>
                 </div>
               ))}
@@ -534,12 +557,13 @@ export default function Home() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '28px', marginBottom: '40px' }}>
+          <div className="grid-auto-demos">
             {[
               {
                 title: 'Moh-AI TaxFlow (CA Suite)',
                 badge: 'Live Interactive Video',
-                badgeColor: '#0284c7',
+                badgeColor: '#0369a1',
+                badgeBg: 'rgba(3, 105, 161, 0.1)',
                 link: '/taxflow',
                 cta: 'Watch 3-Min Demo',
                 desc: 'Autonomous invoice OCR extraction, GSTR-2B reconciliation, WhatsApp client reminders, and Sec 40A(3) statutory audit flags.'
@@ -547,7 +571,8 @@ export default function Home() {
               {
                 title: 'VisionInspect Edge AI',
                 badge: 'Interactive Simulator',
-                badgeColor: '#10b981',
+                badgeColor: '#047857',
+                badgeBg: 'rgba(4, 120, 87, 0.1)',
                 link: '/visioninspect',
                 cta: 'Test Defect Simulator',
                 desc: 'Sub-millimeter optical defect inspection (<50ms inference). Runs 100% on-premise on NVIDIA Jetson with 24V PLC rejection solenoid triggers.'
@@ -555,7 +580,8 @@ export default function Home() {
               {
                 title: 'Moh-AI Recruiter AI',
                 badge: 'Live Screencast Video',
-                badgeColor: '#8B5CF6',
+                badgeColor: '#6d28d9',
+                badgeBg: 'rgba(109, 40, 217, 0.1)',
                 link: '/hr-recruiter',
                 cta: 'Watch Platform Walkthrough',
                 desc: 'Autonomous resume semantic parser, conversational pre-screening interview agent, and ATS command center with zero candidate data training leaks.'
@@ -563,7 +589,8 @@ export default function Home() {
               {
                 title: 'Docu-Mind Multimodal AI',
                 badge: 'Live Web Platform',
-                badgeColor: '#00B4D8',
+                badgeColor: '#0e7490',
+                badgeBg: 'rgba(14, 116, 144, 0.1)',
                 link: '/documind',
                 cta: 'Explore DocuMind',
                 desc: 'Multimodal document intelligence reading contracts, freight bills, and handwritten tables into structured database entries.'
@@ -571,11 +598,11 @@ export default function Home() {
             ].map((demo, idx) => (
               <div key={idx} className="card fu" style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '28px', boxShadow: 'var(--shadow)', display: 'flex', flexDirection: 'column', transition: 'all 0.2s', position: 'relative' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-                  <span style={{ fontSize: '11px', background: 'rgba(0, 102, 204, 0.08)', color: demo.badgeColor, padding: '4px 10px', borderRadius: '9999px', fontWeight: '700', letterSpacing: '0.04em' }}>
+                  <span style={{ fontSize: '11px', background: demo.badgeBg, color: demo.badgeColor, padding: '4px 10px', borderRadius: '9999px', fontWeight: '700', letterSpacing: '0.04em' }}>
                     {demo.badge}
                   </span>
                 </div>
-                <h4 style={{ fontWeight: '800', fontSize: '18px', color: 'var(--text)', marginBottom: '8px' }}>{demo.title}</h4>
+                <h3 style={{ fontWeight: '800', fontSize: '18px', color: 'var(--text)', marginBottom: '8px' }}>{demo.title}</h3>
                 <p style={{ fontSize: '14px', color: 'var(--muted)', lineHeight: '1.6', marginBottom: '24px', flex: 1 }}>{demo.desc}</p>
                 <Link
                   href={demo.link}
@@ -609,7 +636,7 @@ export default function Home() {
             </h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '24px' }}>
+          <div className="grid-auto-why">
             {[
               {
                 title: 'Founder-Led Advantage',
@@ -654,7 +681,7 @@ export default function Home() {
             </h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '16px', textAlign: 'center' }}>
+          <div className="grid-auto-tech">
             {[
               { name: 'Python', role: 'Data Core' },
               { name: 'PyTorch', role: 'Model Training' },
@@ -677,7 +704,7 @@ export default function Home() {
       {/* ===== TAMIL NADU IDENTITY SECTION ===== */}
       <section id="tamil-nadu-identity" style={{ background: 'var(--bg)', padding: '80px 0', borderTop: '1px solid var(--border)' }}>
         <div className="inner" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 5%' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '48px', alignItems: 'center' }}>
+          <div className="grid-split-12-08">
             <div className="fu">
               <span className="tag">Global Delivery</span>
               <h2 className="h2" style={{ fontFamily: 'var(--syne)', fontWeight: '700', letterSpacing: '-1px', color: 'var(--text)', marginBottom: '16px' }}>
@@ -687,7 +714,7 @@ export default function Home() {
                 We combine the rigorous engineering talent pool of Tamil Nadu with cost-effective, secure product delivery structures to support factories and startups globally.
               </p>
               
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div className="grid-2x2">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', fontWeight: '500', color: 'var(--text)' }}>
                   <Check size={16} style={{ color: 'var(--accent-l)' }} /> <span>Engineering talent from India</span>
                 </div>
@@ -706,7 +733,7 @@ export default function Home() {
             <div className="fu d1" style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
               <div style={{ border: '1px solid var(--border2)', borderRadius: '16px', padding: '36px', background: 'var(--bg2)', textAlign: 'center', width: '100%' }}>
                 <div style={{ fontSize: '48px', marginBottom: '16px' }}>📍</div>
-                <h4 style={{ fontWeight: '800', fontSize: '18px', color: 'var(--text)' }}>Namakkal Office</h4>
+                <h3 style={{ fontWeight: '800', fontSize: '18px', color: 'var(--text)' }}>Namakkal Office</h3>
                 <p style={{ fontSize: '14px', color: 'var(--muted)', marginTop: '8px', lineHeight: '1.6' }}>
                   Moh-AI Tech, Namakkal District,<br/>
                   Tamil Nadu, India.<br/>
@@ -721,7 +748,7 @@ export default function Home() {
       {/* ===== RESEARCH LAB PREVIEW ===== */}
       <section id="research" style={{ background: 'var(--bg2)', padding: '80px 0', borderTop: '1px solid var(--border)' }}>
         <div className="inner" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 5%' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '0.8fr 1.2fr', gap: '48px', alignItems: 'center' }}>
+          <div className="grid-split-08-12">
             <div className="fu">
               <span className="tag">{t('research_title')}</span>
               <h2 className="h2" style={{ fontFamily: 'var(--syne)', fontWeight: '700', letterSpacing: '-1px', color: 'var(--text)', marginBottom: '16px' }}>
@@ -739,10 +766,10 @@ export default function Home() {
               {[
                 { title: 'Adaptive AI Prompt Correction', desc: 'Improving localized model prompt alignments dynamically without fine-tuning overheads.' },
                 { title: 'Human-Aware AI Systems', desc: 'Researching multi-modal model architectures to interpret natural operator gestures on factory lines.' },
-                { title: 'Energy-Efficient Edge deep learning', desc: 'Running visual checking neural networks locally on low-voltage edge processor chips.' }
+                { title: 'Energy-Efficient Edge Deep Learning', desc: 'Running visual checking neural networks locally on low-voltage edge processor chips.' }
               ].map((item, idx) => (
                 <div key={idx} style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '10px', padding: '24px' }}>
-                  <h4 style={{ fontWeight: '700', fontSize: '16px', color: 'var(--text)', marginBottom: '4px' }}>{item.title}</h4>
+                  <h3 style={{ fontWeight: '700', fontSize: '16px', color: 'var(--text)', marginBottom: '4px' }}>{item.title}</h3>
                   <p style={{ fontSize: '13px', color: 'var(--muted)', lineHeight: '1.5' }}>{item.desc}</p>
                 </div>
               ))}
@@ -754,7 +781,7 @@ export default function Home() {
       {/* ===== FOUNDER CORNER ===== */}
       <section id="founder" style={{ background: 'var(--bg)', padding: '80px 0', borderTop: '1px solid var(--border)' }}>
         <div className="inner" style={{ maxWidth: '1000px', margin: '0 auto', padding: '0 5%' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.8fr', gap: '48px', alignItems: 'center' }}>
+          <div className="grid-split-1-18">
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
               <div style={{ width: '160px', height: '160px', borderRadius: '50%', background: 'var(--bg2)', border: '4px solid var(--border2)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                 <Image 
@@ -762,6 +789,7 @@ export default function Home() {
                   alt="Mohan Kumar S" 
                   width={160} 
                   height={160} 
+                  loading="eager"
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                 />
               </div>
@@ -799,7 +827,7 @@ export default function Home() {
               {t('contact_subtitle')}
             </p>
           </div>
-          <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '40px', boxShadow: 'var(--shadow)' }}>
+          <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow)' }}>
             <ContactForm />
           </div>
         </div>

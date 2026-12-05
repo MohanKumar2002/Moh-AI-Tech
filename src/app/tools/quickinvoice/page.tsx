@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Footer from '@/components/layout/footer';
+import { trackEvent } from '@/lib/analytics';
 import { 
   FileSpreadsheet, 
   UploadCloud, 
@@ -160,6 +161,7 @@ export default function QuickInvoiceToolPage() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    trackEvent('quickinvoice_export_csv', { invoice_no: invoice.invoiceNo });
   };
 
   const generateTallyXml = () => {
@@ -203,11 +205,12 @@ export default function QuickInvoiceToolPage() {
   const handleCopyTallyXml = () => {
     navigator.clipboard.writeText(generateTallyXml());
     setCopiedTally(true);
+    trackEvent('quickinvoice_copy_tally_xml', { invoice_no: invoice.invoiceNo });
     setTimeout(() => setCopiedTally(false), 2500);
   };
 
   return (
-    <main className="min-h-screen bg-[var(--bg)] pt-28 pb-16 text-[var(--text)]">
+    <div className="min-h-screen bg-[var(--bg)] pt-28 pb-16 text-[var(--text)]">
       <div className="inner" style={{ maxWidth: '1240px', margin: '0 auto', padding: '0 5%' }}>
         
         {/* Header Banner */}
@@ -231,7 +234,7 @@ export default function QuickInvoiceToolPage() {
 
         {/* Upload & Sample Selector Box */}
         <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '16px', padding: '32px', marginBottom: '32px', boxShadow: 'var(--shadow)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '32px', alignItems: 'center' }}>
+          <div className="grid-split-12-08">
             
             {/* Upload Drag Drop Area */}
             <div>
@@ -528,7 +531,8 @@ export default function QuickInvoiceToolPage() {
               Watch TaxFlow Video Demo <ArrowRight size={16} />
             </Link>
             <Link 
-              href="/contact?service=taxflow" 
+              href="/contact?service=taxflow&source=quickinvoice" 
+              onClick={() => trackEvent('cta_click', { location: 'quickinvoice_banner', label: 'book_pilot_call' })}
               style={{ background: 'var(--card)', color: 'var(--text)', border: '1px solid var(--border2)', padding: '12px 20px', borderRadius: '8px', fontWeight: '700', fontSize: '14px', textDecoration: 'none' }}
             >
               Book Pilot Call
@@ -538,6 +542,6 @@ export default function QuickInvoiceToolPage() {
 
       </div>
       <Footer />
-    </main>
+    </div>
   );
 }

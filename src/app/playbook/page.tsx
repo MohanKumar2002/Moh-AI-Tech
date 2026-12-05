@@ -17,7 +17,7 @@ export default function PlaybookPage() {
 
   return (
     <>
-      <main style={{ paddingTop: '100px', backgroundColor: 'var(--bg)', color: 'var(--text)' }}>
+      <div style={{ paddingTop: '100px', backgroundColor: 'var(--bg)', color: 'var(--text)' }}>
         {/* HERO SECTION */}
         <section style={{ textAlign: 'center', padding: '80px 20px 60px 20px', maxWidth: '800px', margin: '0 auto' }}>
           <h1 className="fu" style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '20px', background: 'linear-gradient(90deg, #6366f1, #a855f7)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
@@ -103,7 +103,7 @@ export default function PlaybookPage() {
           </div>
 
         </section>
-      </main>
+      </div>
 
       <Footer />
     </>

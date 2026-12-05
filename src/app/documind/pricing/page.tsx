@@ -92,7 +92,7 @@ export default function DocuMindPricing() {
               </li>
               <li className="flex items-center gap-3 text-[14px] text-gray-600">
                 <Check className="w-5 h-5 text-[#7C3AED] shrink-0" />
-                <span>20 chat messages / month</span>
+                <span>20 questions / day</span>
               </li>
               <li className="flex items-center gap-3 text-[14px] text-gray-600">
                 <Check className="w-5 h-5 text-[#7C3AED] shrink-0" />
@@ -137,18 +137,18 @@ export default function DocuMindPricing() {
               {isYearly && <div className="text-[13px] text-white/70 mt-2">₹9,999 per year — save ₹1,989</div>}
             </div>
 
-            <button className="w-full py-3.5 rounded-xl bg-white text-[#7C3AED] font-semibold text-[15px] hover:bg-gray-50 transition-colors mb-10 shadow-sm">
+            <Link href="/documind/signup" className="block w-full py-3.5 rounded-xl bg-white text-[#7C3AED] text-center font-semibold text-[15px] hover:bg-gray-50 transition-colors mb-10 shadow-sm">
               Upgrade to Pro
-            </button>
+            </Link>
             
             <ul className="space-y-4 flex-1">
               <li className="flex items-center gap-3 text-[14px] text-white">
                 <Check className="w-5 h-5 shrink-0" />
-                <span>100 documents / month</span>
+                <span>200 documents / month</span>
               </li>
               <li className="flex items-center gap-3 text-[14px] text-white">
                 <Check className="w-5 h-5 shrink-0" />
-                <span>1000 chat messages / month</span>
+                <span>Unlimited chat messages</span>
               </li>
               <li className="flex items-center gap-3 text-[14px] text-white">
                 <Check className="w-5 h-5 shrink-0" />
@@ -174,7 +174,7 @@ export default function DocuMindPricing() {
         {/* Enterprise Notice */}
         <div className="mt-20 text-center p-8 bg-white border border-gray-100 rounded-2xl max-w-4xl mx-auto shadow-sm">
           <h4 className="font-semibold text-gray-900 mb-2">Need more than Pro?</h4>
-          <p className="text-[14px] text-gray-500">We're building enterprise plans for teams &gt; 25 users. <a href="#contact" className="text-[#7C3AED] hover:underline">Reach out and we'll set you up.</a></p>
+          <p className="text-[14px] text-gray-500">We&apos;re building enterprise plans for teams &gt; 25 users. <Link href="/contact?service=documind" className="text-[#7C3AED] hover:underline">Reach out and we&apos;ll set you up.</Link></p>
         </div>
 
       </div>

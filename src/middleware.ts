@@ -19,6 +19,12 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   // 3. Configure Robust HTTP Security Headers
+  // Prevent duplicate SEO indexing on *.vercel.app staging/preview domains
+  const reqHost = request.headers.get('host') || '';
+  if (reqHost.endsWith('.vercel.app')) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+
   // Enforce HSTS (Strict-Transport-Security) for 2 years with preloading
   response.headers.set(
     'Strict-Transport-Security',
@@ -46,12 +52,12 @@ export function middleware(request: NextRequest) {
   // Content Security Policy (CSP)
   const cspHeader = `
     default-src 'self';
-    script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com;
+    script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms;
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com data:;
-    img-src 'self' data: blob: https://placehold.co https://moh-ai-tech.com https://www.google-analytics.com;
+    img-src 'self' data: blob: https://placehold.co https://moh-ai-tech.com https://www.google-analytics.com https://c.clarity.ms;
     media-src 'self' blob: data:;
-    connect-src 'self' https://www.google-analytics.com https://api.callmebot.com;
+    connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.clarity.ms https://api.callmebot.com;
     frame-src 'none';
     object-src 'none';
     base-uri 'self';
