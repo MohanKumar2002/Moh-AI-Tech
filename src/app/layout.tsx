@@ -9,50 +9,39 @@ import { LanguageProvider } from '@/components/i18n-provider';
 export const metadata: Metadata = {
   metadataBase: new URL('https://moh-ai-tech.com'),
   title: {
-    default: 'Moh-AI Tech | Industrial AI & Custom AI Engineering Company India',
+    default: 'Moh-AI Tech | AI Document Intelligence & Workflow Automation',
     template: '%s | Moh-AI Tech',
   },
-  description: 'Moh-AI Tech builds industrial AI systems, computer vision solutions, AI agents, and intelligent software platforms from Tamil Nadu, India for global businesses.',
+  description:
+    'DocuMind AI & Custom AI Workflow Automation for US, UK, and UAE businesses. Extract PDFs, invoices, and contracts into structured JSON/Excel in seconds.',
   keywords: [
-    'Industrial AI India',
-    'Manufacturing AI Solutions',
-    'AI Development Company India',
-    'Computer Vision Company',
-    'AI Automation Solutions',
-    'GST Invoice OCR Tally',
-    'Namakkal',
-    'Tamil Nadu',
-    'Mohan Kumar S'
+    'AI Document Processing',
+    'Invoice PDF to JSON',
+    'DocuMind AI',
+    'Custom AI Workflow Automation',
+    'AI Automation Agency',
+    'Moh-AI Tech',
+    'Mohan Kumar S',
   ],
   openGraph: {
-    title: 'Moh-AI Tech | Industrial AI & Custom AI Engineering Company India',
-    description: 'Moh-AI Tech builds industrial AI systems, computer vision solutions, AI agents, and intelligent software platforms from Tamil Nadu, India for global businesses.',
+    title: 'Moh-AI Tech | AI Document Intelligence & Workflow Automation',
+    description:
+      'DocuMind AI & Custom AI Workflow Automation for US, UK, and UAE businesses.',
     url: 'https://moh-ai-tech.com',
     siteName: 'Moh-AI Tech',
     locale: 'en_US',
     type: 'website',
-    images: [
-      {
-        url: '/images/general/industrial_hero.png',
-        width: 1200,
-        height: 630,
-        alt: 'Moh-AI Tech Industrial AI and Custom AI Engineering Platform',
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Moh-AI Tech | Industrial AI & Custom AI Engineering Company India',
-    description: 'Moh-AI Tech builds industrial AI systems, computer vision solutions, AI agents, and intelligent software platforms from Tamil Nadu, India for global businesses.',
-    images: ['/images/general/industrial_hero.png'],
+    title: 'Moh-AI Tech | AI Document Intelligence & Workflow Automation',
+    description:
+      'DocuMind AI & Custom AI Workflow Automation for US, UK, and UAE businesses.',
   },
   robots: {
     index: true,
     follow: true,
   },
-  alternates: {
-    canonical: 'https://moh-ai-tech.com',
-  }
 };
 
 const organizationJsonLd = {

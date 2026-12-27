@@ -1,19 +1,14 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://moh-ai-tech.com';
-
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: [
-        '/documind/dashboard/',
-        '/documind/chat/',
-        '/api/',
-        '/admin/',
-      ],
-    },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    rules: [
+      {
+        userAgent: '*',
+        allow: ['/', '/documind', '/documind/dashboard', '/documind/pricing', '/contact'],
+        disallow: ['/api/', '/documind/login', '/documind/signup'],
+      },
+    ],
+    sitemap: 'https://moh-ai-tech.com/sitemap.xml',
   };
 }

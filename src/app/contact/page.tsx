@@ -1,77 +1,75 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Footer from '@/components/layout/footer';
 import { ContactForm } from '@/components/ContactForm';
-import { ShieldCheck, Mail, Phone, MapPin } from 'lucide-react';
+import { ShieldCheck, Mail, Globe } from 'lucide-react';
 
-export const metadata = {
-  title: 'Request Assessment | Moh-AI Tech',
-  description: 'Request a Manufacturing AI Assessment for your factory operations from Moh-AI Tech in Tamil Nadu, India.',
+export const metadata: Metadata = {
+  title: 'Contact',
+  description:
+    'Discuss DocuMind AI or custom AI workflow automation directly with the founder of Moh-AI Tech.',
+  alternates: {
+    canonical: 'https://moh-ai-tech.com/contact',
+  },
 };
 
 export default function ContactPage() {
-  const trustPoints = [
-    { title: '✓ Remote Global Delivery', text: 'Proven asynchronous workflows and milestone updates for international clients.' },
-    { title: '✓ English Communication', text: 'Discuss technical parameters directly with the engineering founder without layers.' },
-    { title: '✓ NDA & IP Protection', text: 'All contracts secure intellectual property rights and lock proprietary manufacturing parameters.' },
-    { title: '✓ Private Deployments', text: 'Tailored options for on-premise localized edge hosting to prevent public cloud leaks.' }
-  ];
-
   return (
-    <div className="min-h-screen bg-[var(--bg)] pt-28 pb-16">
-      <div className="inner" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 5%' }}>
-        <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-          <span className="tag">Project Intake</span>
-          <h1 className="h2" style={{ fontFamily: 'var(--syne)', fontSize: '36px', fontWeight: '800', marginTop: '8px' }}>Request AI Assessment</h1>
-          <p className="lead" style={{ margin: '8px auto 0', maxWidth: '600px', color: 'var(--muted)' }}>
-            Discuss your automation roadmaps, factory telemetry, or custom product requirements directly with the engineering founder.
+    <div className="min-h-screen bg-[#F7F8FC] text-slate-900 pt-28 sm:pt-32 pb-16">
+      <div className="max-w-5xl mx-auto px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="text-xs font-bold uppercase tracking-widest text-violet-600 mb-2">
+            Direct Founder Intake
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 mb-3">
+            Request a Custom AI Demo
+          </h1>
+          <p className="text-base text-slate-600">
+            Tell me what manual document or workflow bottleneck you want automated. I reply within 4 business hours.
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '48px', alignItems: 'start', marginBottom: '48px' }}>
-          {/* Form */}
-          <div>
+        <div className="grid md:grid-cols-12 gap-8 items-start mb-16">
+          <div className="md:col-span-7">
             <ContactForm />
           </div>
 
-          {/* Sidebar */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-            {/* Trust Signal Box */}
-            <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '16px', padding: '32px' }}>
-              <h3 style={{ fontFamily: 'var(--syne)', fontSize: '18px', fontWeight: '800', color: 'var(--text)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <ShieldCheck className="text-blue-600" />
-                Global Trust & Delivery
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {trustPoints.map((tp, idx) => (
-                  <div key={idx}>
-                    <h5 style={{ fontWeight: '700', fontSize: '14px', color: 'var(--accent-l)' }}>{tp.title}</h5>
-                    <p style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '2px', lineHeight: '1.4' }}>{tp.text}</p>
-                  </div>
-                ))}
-              </div>
+          <div className="md:col-span-5 space-y-6">
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <ShieldCheck size={20} className="text-emerald-600" /> How We Work
+              </h2>
+              <ul className="space-y-3 text-sm text-slate-600">
+                <li>
+                  <strong className="text-slate-900 block">Direct Engineering Founder</strong>
+                  No middlemen or account managers—you work directly with the builder.
+                </li>
+                <li>
+                  <strong className="text-slate-900 block">NDA &amp; Data Privacy</strong>
+                  Private cloud / Docker options so your client data never trains public models.
+                </li>
+                <li>
+                  <strong className="text-slate-900 block">Fast 5–7 Day Delivery</strong>
+                  Start with a focused pilot before scaling.
+                </li>
+              </ul>
             </div>
 
-            {/* Direct Contact Details */}
-            <div style={{ paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <Mail size={18} className="text-blue-600" />
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+              <div className="flex items-center gap-3">
+                <Mail size={18} className="text-violet-600" />
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--muted)' }}>Direct Intake Email</div>
-                  <div style={{ fontWeight: '600', fontSize: '14px', color: 'var(--text)' }}>info@moh-ai-tech.com</div>
+                  <div className="text-xs text-slate-500">Email</div>
+                  <a href="mailto:info@moh-ai-tech.com" className="text-sm font-bold text-slate-900 hover:underline">
+                    info@moh-ai-tech.com
+                  </a>
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <Phone size={18} className="text-blue-600" />
+              <div className="flex items-center gap-3">
+                <Globe size={18} className="text-violet-600" />
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--muted)' }}>WhatsApp Line</div>
-                  <div style={{ fontWeight: '600', fontSize: '14px', color: 'var(--text)' }}>+91 9566852700</div>
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <MapPin size={18} className="text-blue-600" />
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--muted)' }}>Engineering Center</div>
-                  <div style={{ fontWeight: '600', fontSize: '14px', color: 'var(--text)' }}>Namakkal, Tamil Nadu, India</div>
+                  <div className="text-xs text-slate-500">Serving</div>
+                  <div className="text-sm font-semibold text-slate-900">US · UK · UAE · Singapore · India</div>
                 </div>
               </div>
             </div>

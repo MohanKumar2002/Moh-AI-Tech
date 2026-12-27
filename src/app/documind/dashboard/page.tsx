@@ -19,7 +19,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import CheckoutButton from '@/components/documind/CheckoutButton';
 
-const MAX_CHATS = 15;
+const MAX_SAMPLE_CHATS = 15;
 const STORAGE_KEY = 'documind_b2b_byok_v1';
 const API_KEY_STORAGE = 'documind_user_api_key';
 
@@ -109,8 +109,9 @@ export default function DocuMindDashboard() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [session.messages, isTyping]);
 
-  const chatsLeft = MAX_CHATS - session.chatsUsed;
-  const chatPct = (session.chatsUsed / MAX_CHATS) * 100;
+  const isUnlimited = session.doc ? !session.doc.isSample : false;
+  const chatsLeft = isUnlimited ? Infinity : MAX_SAMPLE_CHATS - session.chatsUsed;
+  const chatPct = isUnlimited ? 100 : (session.chatsUsed / MAX_SAMPLE_CHATS) * 100;
 
   const resetSession = () => {
     localStorage.removeItem(STORAGE_KEY);
@@ -204,7 +205,7 @@ export default function DocuMindDashboard() {
   const sendMessage = async (overrideText?: string) => {
     const q = (overrideText ?? inputVal).trim();
     if (!q || !session.doc || isTyping) return;
-    if (session.chatsUsed >= MAX_CHATS) {
+    if (!isUnlimited && session.chatsUsed >= MAX_SAMPLE_CHATS) {
       setShowUpgradeModal(true);
       return;
     }
@@ -275,7 +276,7 @@ export default function DocuMindDashboard() {
     saveSession({ ...session, messages: [...updatedMessages, aMsg], chatsUsed: newChats });
     setIsTyping(false);
 
-    if (newChats >= MAX_CHATS) {
+    if (!isUnlimited && newChats >= MAX_SAMPLE_CHATS) {
       setTimeout(() => setShowUpgradeModal(true), 500);
     }
   };
@@ -345,9 +346,11 @@ export default function DocuMindDashboard() {
 
         <div className="p-4 border-t border-slate-100 bg-slate-50/70">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-slate-500">Session Queries</span>
-            <span className={`text-xs font-bold ${chatsLeft === 0 ? 'text-red-600' : 'text-violet-700'}`}>
-              {session.chatsUsed} / {MAX_CHATS}
+            <span className="text-xs font-semibold text-slate-500">
+              {isUnlimited ? 'BYOK Mode' : 'Sample Queries'}
+            </span>
+            <span className={`text-xs font-bold ${!isUnlimited && chatsLeft === 0 ? 'text-red-600' : 'text-violet-700'}`}>
+              {isUnlimited ? 'Unlimited' : `${session.chatsUsed} / ${MAX_SAMPLE_CHATS}`}
             </span>
           </div>
           <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden mb-4">
