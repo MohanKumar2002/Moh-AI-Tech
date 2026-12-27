@@ -1,182 +1,158 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { Check, X } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, ArrowLeft } from 'lucide-react';
+import CheckoutButton from '@/components/documind/CheckoutButton';
+
+const PLANS = [
+  {
+    name: 'Starter',
+    price: '$99',
+    period: '/ month',
+    description: 'For lean founders & ops teams automating weekly PDFs and spreadsheets.',
+    checkoutUrl: process.env.NEXT_PUBLIC_STRIPE_STARTER_URL,
+    highlighted: false,
+    features: [
+      'Up to 1,000 pages / month',
+      'PDF, Word, CSV & Excel ingestion',
+      'Cited RAG Q&A + JSON/CSV export',
+      '2 team seats included',
+      'Zero third-party model training',
+    ],
+  },
+  {
+    name: 'Business',
+    price: '$499',
+    period: '/ month',
+    description: 'For growing US/UK/UAE teams replacing manual AP, legal & ops data entry.',
+    checkoutUrl: process.env.NEXT_PUBLIC_STRIPE_BUSINESS_URL,
+    highlighted: true,
+    badge: 'Most Popular',
+    features: [
+      'Up to 10,000 pages / month',
+      'Custom extraction schemas (Invoices, POs, Contracts)',
+      'Webhook sync to Xero, QuickBooks, HubSpot or Notion',
+      '10 team seats + priority support',
+      'Human-in-the-loop confidence flagging',
+    ],
+  },
+  {
+    name: 'Done-For-You',
+    price: '$1,200',
+    period: '/ month',
+    description: 'Full AI workflow engineering + private cloud deployment in 5 business days.',
+    checkoutUrl: process.env.NEXT_PUBLIC_STRIPE_CUSTOM_URL,
+    highlighted: false,
+    features: [
+      'Unlimited workspaces & custom pipelines',
+      'Private VPC / self-hosted Docker deployment',
+      'Dedicated AI engineer for integrations',
+      'Custom SLA & GDPR/CCPA data controls',
+      'Weekly optimization & reporting',
+    ],
+  },
+];
 
 export default function DocuMindPricing() {
-  const [isYearly, setIsYearly] = useState(false);
-
   return (
-    <div className="bg-[#FDFBFE] min-h-screen py-24 px-6 lg:px-12 font-sans relative">
-      {/* Background Soft Glows */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-purple-500/5 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-purple-500/5 blur-[120px] pointer-events-none" />
-
-      <div className="max-w-5xl mx-auto relative z-10">
-        
-        {/* Header Section */}
-        <div className="text-center mb-16">
-          <motion.h1 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-[48px] md:text-[64px] font-semibold tracking-tight text-gray-900 mb-6"
-            style={{ fontFamily: 'var(--syne), serif' }}
+    <div className="min-h-screen bg-[#F7F8FC] text-slate-900 font-sans antialiased pt-28 pb-20 px-6 lg:px-12">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-8 flex items-center justify-between">
+          <Link
+            href="/documind"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5"
           >
-            Simple pricing. <span className="text-[#7C3AED]">Pay only when you <br className="hidden md:block"/> need more.</span>
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-[17px] text-gray-500"
+            <ArrowLeft size={15} /> Back to DocuMind AI
+          </Link>
+          <Link
+            href="/documind/dashboard"
+            className="min-h-[40px] px-4 rounded-full bg-slate-900 text-white text-sm font-semibold inline-flex items-center"
           >
-            Start free. Upgrade in one click when you outgrow the free tier.
-          </motion.p>
+            Open Workspace
+          </Link>
         </div>
 
-        {/* Toggle */}
-        <div className="flex justify-center mb-16">
-          <div className="bg-white rounded-full border border-gray-200 p-1.5 flex items-center shadow-sm relative">
-            <button 
-              onClick={() => setIsYearly(false)}
-              className={`relative z-10 px-6 py-2 rounded-full text-[14px] font-medium transition-colors ${!isYearly ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="text-xs font-bold uppercase tracking-widest text-violet-600 mb-3">
+            Transparent B2B Pricing
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-slate-900 mb-4">
+            Save 15–20% of your team&apos;s week. Cancel anytime.
+          </h1>
+          <p className="text-base sm:text-lg text-slate-600">
+            No $18,000/yr enterprise lock-in. Start self-serve or let our engineers build your custom document pipeline.
+          </p>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8 items-stretch">
+          {PLANS.map((plan) => (
+            <div
+              key={plan.name}
+              className={`rounded-3xl p-8 flex flex-col justify-between transition-all ${
+                plan.highlighted
+                  ? 'bg-slate-900 text-white border-2 border-violet-500 shadow-2xl shadow-violet-600/15'
+                  : 'bg-white text-slate-900 border border-slate-200 shadow-sm'
+              }`}
             >
-              Monthly
-            </button>
-            <button 
-              onClick={() => setIsYearly(true)}
-              className={`relative z-10 px-6 py-2 rounded-full text-[14px] font-medium transition-colors flex items-center gap-2 ${isYearly ? 'text-white' : 'text-gray-500 hover:text-gray-900'}`}
-            >
-              Yearly 
-              <span className={`text-[11px] px-2 py-0.5 rounded-full ${isYearly ? 'bg-white/20 text-white' : 'bg-purple-100 text-purple-700'}`}>save ~17%</span>
-            </button>
-            {/* Sliding Pill */}
-            <div 
-              className={`absolute top-1.5 bottom-1.5 rounded-full transition-all duration-300 ease-in-out shadow-sm ${isYearly ? 'bg-[#7C3AED]' : 'bg-white border border-gray-100'}`}
-              style={{ 
-                left: isYearly ? '104px' : '6px', 
-                width: isYearly ? '154px' : '96px' 
-              }}
-            />
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-xl font-bold">{plan.name}</h2>
+                  {plan.badge && (
+                    <span className="px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/40 text-xs font-bold text-indigo-200">
+                      {plan.badge}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-baseline gap-1.5 mb-3">
+                  <span className="text-4xl sm:text-5xl font-black">{plan.price}</span>
+                  <span className={`text-sm ${plan.highlighted ? 'text-slate-300' : 'text-slate-500'}`}>
+                    {plan.period}
+                  </span>
+                </div>
+
+                <p className={`text-sm mb-8 leading-relaxed ${plan.highlighted ? 'text-slate-300' : 'text-slate-600'}`}>
+                  {plan.description}
+                </p>
+
+                <ul className="space-y-3.5 mb-8">
+                  {plan.features.map((feat) => (
+                    <li key={feat} className="flex items-start gap-2.5 text-sm">
+                      <CheckCircle2
+                        size={18}
+                        className={`flex-shrink-0 mt-0.5 ${
+                          plan.highlighted ? 'text-indigo-400' : 'text-emerald-600'
+                        }`}
+                      />
+                      <span className={plan.highlighted ? 'text-slate-200' : 'text-slate-700'}>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <CheckoutButton
+                planName={plan.name}
+                priceLabel={`${plan.price}${plan.period}`}
+                checkoutUrl={plan.checkoutUrl}
+                highlighted={plan.highlighted}
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-14 max-w-3xl mx-auto rounded-2xl bg-white border border-slate-200 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3 text-sm text-slate-700">
+            <ShieldCheck size={22} className="text-emerald-600 flex-shrink-0" />
+            <span>
+              <strong>Need a custom 1-minute demo first?</strong> Email{' '}
+              <a href="mailto:info@moh-ai-tech.com" className="text-violet-600 font-semibold underline">
+                info@moh-ai-tech.com
+              </a>{' '}
+              with 1 sample PDF and we&apos;ll send back the extracted JSON/Excel.
+            </span>
           </div>
         </div>
-
-        {/* Pricing Cards */}
-        <div className="grid md:grid-cols-2 gap-8 max-w-[900px] mx-auto items-stretch">
-          
-          {/* Free Tier */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="bg-white border border-gray-200 rounded-[32px] p-10 shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col"
-          >
-            <h3 className="text-[24px] font-semibold text-gray-900 mb-2">Free</h3>
-            <p className="text-[14px] text-gray-500 mb-8">For trying things out.</p>
-            
-            <div className="mb-10 flex items-end gap-2">
-              <span className="text-[48px] font-semibold leading-none text-gray-900">₹0</span>
-              <span className="text-[15px] text-gray-500 pb-2">/ forever</span>
-            </div>
-
-            <Link href="/documind/signup" className="block w-full py-3.5 rounded-xl border border-gray-200 text-center font-semibold text-[15px] text-gray-900 hover:bg-gray-50 transition-colors mb-10">
-              Start free
-            </Link>
-            
-            <ul className="space-y-4 flex-1">
-              <li className="flex items-center gap-3 text-[14px] text-gray-600">
-                <Check className="w-5 h-5 text-[#7C3AED] shrink-0" />
-                <span>3 documents / month</span>
-              </li>
-              <li className="flex items-center gap-3 text-[14px] text-gray-600">
-                <Check className="w-5 h-5 text-[#7C3AED] shrink-0" />
-                <span>20 questions / day</span>
-              </li>
-              <li className="flex items-center gap-3 text-[14px] text-gray-600">
-                <Check className="w-5 h-5 text-[#7C3AED] shrink-0" />
-                <span>All AI features (chat, summarise, MCQs)</span>
-              </li>
-              <li className="flex items-center gap-3 text-[14px] text-gray-600">
-                <Check className="w-5 h-5 text-[#7C3AED] shrink-0" />
-                <span>Multilingual answers</span>
-              </li>
-              <li className="flex items-center gap-3 text-[14px] text-gray-400">
-                <X className="w-4 h-4 shrink-0 opacity-50 ml-0.5" />
-                <span className="ml-0.5">Priority support</span>
-              </li>
-              <li className="flex items-center gap-3 text-[14px] text-gray-400">
-                <X className="w-4 h-4 shrink-0 opacity-50 ml-0.5" />
-                <span className="ml-0.5">Higher monthly limits</span>
-              </li>
-            </ul>
-          </motion.div>
-
-          {/* Pro Tier */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="bg-[#8B5CF6] rounded-[32px] p-10 shadow-[0_20px_40px_rgba(139,92,246,0.25)] flex flex-col relative"
-          >
-            <div className="absolute top-8 right-8 px-3 py-1 rounded-full bg-white/20 text-white text-[12px] font-semibold tracking-wide">
-              Most popular
-            </div>
-            
-            <h3 className="text-[24px] font-semibold text-white mb-2">Pro</h3>
-            <p className="text-[14px] text-white/80 mb-8">For daily users and small teams.</p>
-            
-            <div className="mb-10 min-h-[72px]">
-              <div className="flex items-end gap-2">
-                <span className="text-[48px] font-semibold leading-none text-white">
-                  {isYearly ? '₹833' : '₹999'}
-                </span>
-                <span className="text-[15px] text-white/80 pb-2">/ month{isYearly ? ', billed yearly' : ''}</span>
-              </div>
-              {isYearly && <div className="text-[13px] text-white/70 mt-2">₹9,999 per year — save ₹1,989</div>}
-            </div>
-
-            <Link href="/documind/signup" className="block w-full py-3.5 rounded-xl bg-white text-[#7C3AED] text-center font-semibold text-[15px] hover:bg-gray-50 transition-colors mb-10 shadow-sm">
-              Upgrade to Pro
-            </Link>
-            
-            <ul className="space-y-4 flex-1">
-              <li className="flex items-center gap-3 text-[14px] text-white">
-                <Check className="w-5 h-5 shrink-0" />
-                <span>200 documents / month</span>
-              </li>
-              <li className="flex items-center gap-3 text-[14px] text-white">
-                <Check className="w-5 h-5 shrink-0" />
-                <span>Unlimited chat messages</span>
-              </li>
-              <li className="flex items-center gap-3 text-[14px] text-white">
-                <Check className="w-5 h-5 shrink-0" />
-                <span>All AI features</span>
-              </li>
-              <li className="flex items-center gap-3 text-[14px] text-white">
-                <Check className="w-5 h-5 shrink-0" />
-                <span>Multilingual answers</span>
-              </li>
-              <li className="flex items-center gap-3 text-[14px] text-white">
-                <Check className="w-5 h-5 shrink-0" />
-                <span>Priority support</span>
-              </li>
-              <li className="flex items-center gap-3 text-[14px] text-white">
-                <Check className="w-5 h-5 shrink-0" />
-                <span>Cancel anytime</span>
-              </li>
-            </ul>
-          </motion.div>
-
-        </div>
-
-        {/* Enterprise Notice */}
-        <div className="mt-20 text-center p-8 bg-white border border-gray-100 rounded-2xl max-w-4xl mx-auto shadow-sm">
-          <h4 className="font-semibold text-gray-900 mb-2">Need more than Pro?</h4>
-          <p className="text-[14px] text-gray-500">We&apos;re building enterprise plans for teams &gt; 25 users. <Link href="/contact?service=documind" className="text-[#7C3AED] hover:underline">Reach out and we&apos;ll set you up.</Link></p>
-        </div>
-
       </div>
     </div>
   );
