@@ -67,6 +67,8 @@ export default function DocuMindDashboard() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [provider, setProvider] = useState<ProviderId>('gemini');
   const [userApiKey, setUserApiKey] = useState('');
+  const [keyStatus, setKeyStatus] = useState<'idle' | 'verifying' | 'valid' | 'invalid'>('idle');
+  const [keyError, setKeyError] = useState<string | null>(null);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -74,7 +76,10 @@ export default function DocuMindDashboard() {
   useEffect(() => {
     try {
       const savedKey = localStorage.getItem(API_KEY_STORAGE);
-      if (savedKey) setUserApiKey(savedKey);
+      if (savedKey) {
+        setUserApiKey(savedKey);
+        setKeyStatus('valid');
+      }
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed: Session = JSON.parse(saved);
@@ -88,11 +93,43 @@ export default function DocuMindDashboard() {
 
   const handleApiKeyChange = (val: string) => {
     setUserApiKey(val);
+    setKeyStatus('idle');
+    setKeyError(null);
     setUploadError(null);
     try {
       localStorage.setItem(API_KEY_STORAGE, val);
     } catch {
       // ignore
+    }
+  };
+
+  const verifyApiKey = async () => {
+    const trimmed = userApiKey.trim();
+    if (!trimmed) {
+      setKeyStatus('invalid');
+      setKeyError('Please enter an API key first.');
+      return;
+    }
+    setKeyStatus('verifying');
+    setKeyError(null);
+    try {
+      const res = await fetch('/api/documind/verify-key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey: trimmed, provider }),
+      });
+      const data = await res.json();
+      if (res.ok && data.valid) {
+        setKeyStatus('valid');
+        setKeyError(null);
+        setUploadError(null);
+      } else {
+        setKeyStatus('invalid');
+        setKeyError(data.error || 'Invalid API key — declined.');
+      }
+    } catch {
+      setKeyStatus('invalid');
+      setKeyError('Network error verifying key.');
     }
   };
 
@@ -146,8 +183,8 @@ export default function DocuMindDashboard() {
 
   const processFile = async (file: File) => {
     if (session.doc || uploading) return;
-    if (!userApiKey.trim()) {
-      setUploadError('Please paste your Gemini or OpenAI API key above before uploading your own document (or use Try Sample Invoice).');
+    if (keyStatus !== 'valid') {
+      setUploadError('Please verify a valid Gemini or OpenAI API key above before uploading.');
       return;
     }
     if (file.size > 4 * 1024 * 1024) {
@@ -399,23 +436,36 @@ export default function DocuMindDashboard() {
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                   <KeyRound size={14} className="text-violet-600" />
-                  Step 1: Enter Your {provider === 'gemini' ? 'Gemini' : 'OpenAI'} API Key
+                  Step 1: Verify Your {provider === 'gemini' ? 'Gemini' : 'OpenAI'} API Key
                 </label>
                 <span className="text-[11px] text-emerald-700 font-medium">
-                  Stored locally in your browser only
+                  {keyStatus === 'valid' ? '✓ Key Verified' : 'Stored locally in your browser only'}
                 </span>
               </div>
-              <input
-                type="password"
-                value={userApiKey}
-                onChange={(e) => handleApiKeyChange(e.target.value)}
-                placeholder={
-                  provider === 'gemini'
-                    ? 'Paste your free Gemini API key (aistudio.google.com)...'
-                    : 'Paste your OpenAI API key (sk-...)...'
-                }
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 outline-none text-sm"
-              />
+              <div className="flex gap-2">
+                <input
+                  type="password"
+                  value={userApiKey}
+                  onChange={(e) => handleApiKeyChange(e.target.value)}
+                  placeholder={
+                    provider === 'gemini'
+                      ? 'Paste your free Gemini API key (aistudio.google.com)...'
+                      : 'Paste your OpenAI API key (sk-...)...'
+                  }
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 outline-none text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={verifyApiKey}
+                  disabled={keyStatus === 'verifying' || !userApiKey.trim()}
+                  className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 disabled:opacity-40 transition-colors"
+                >
+                  {keyStatus === 'verifying' ? 'Checking...' : keyStatus === 'valid' ? 'Verified ✓' : 'Verify Key'}
+                </button>
+              </div>
+              {keyStatus === 'invalid' && keyError && (
+                <p className="mt-2 text-xs font-semibold text-red-600">{keyError}</p>
+              )}
             </div>
 
             {uploadError && (
@@ -444,8 +494,8 @@ export default function DocuMindDashboard() {
               }}
               onClick={() => {
                 if (!session.doc) {
-                  if (!userApiKey.trim()) {
-                    setUploadError('Enter your Gemini or OpenAI API key above first to unlock Browse Files.');
+                  if (keyStatus !== 'valid') {
+                    setUploadError('Please verify a valid Gemini or OpenAI API key above first to unlock Browse Files.');
                     return;
                   }
                   fileInputRef.current?.click();
@@ -507,22 +557,22 @@ export default function DocuMindDashboard() {
                   <div className="flex flex-wrap items-center justify-center gap-3">
                     <button
                       type="button"
-                      disabled={!userApiKey.trim()}
+                      disabled={keyStatus !== 'valid'}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (!userApiKey.trim()) {
-                          setUploadError('Enter your Gemini or OpenAI API key above first to unlock Browse Files.');
+                        if (keyStatus !== 'valid') {
+                          setUploadError('Please verify a valid Gemini or OpenAI API key above first to unlock Browse Files.');
                           return;
                         }
                         fileInputRef.current?.click();
                       }}
                       className={`px-7 py-3 font-bold text-sm rounded-xl transition-all ${
-                        userApiKey.trim()
+                        keyStatus === 'valid'
                           ? 'bg-violet-600 text-white shadow-md hover:bg-indigo-600 cursor-pointer'
                           : 'bg-slate-200 text-slate-500 cursor-not-allowed'
                       }`}
                     >
-                      {userApiKey.trim() ? 'Browse Files' : 'Enter API Key to Browse'}
+                      {keyStatus === 'valid' ? 'Browse Files' : 'Verify API Key to Browse'}
                     </button>
                     <button
                       type="button"
