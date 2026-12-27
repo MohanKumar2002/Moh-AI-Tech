@@ -561,9 +561,9 @@ export default function DocuMindDashboard() {
 
         {/* ── UPLOAD VIEW ── */}
         {view === 'upload' && (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 overflow-y-auto gap-5">
+          <div className="flex-1 flex flex-col items-center justify-start p-6 lg:p-10 overflow-y-auto gap-5">
             {/* Step 1: API Key Verification */}
-            <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div className="w-full max-w-4xl bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                   <KeyRound size={14} className="text-violet-600" />
@@ -600,7 +600,7 @@ export default function DocuMindDashboard() {
             </div>
 
             {/* Step 2: Industry Preset */}
-            <div className="w-full max-w-2xl grid sm:grid-cols-3 gap-3">
+            <div className="w-full max-w-4xl grid sm:grid-cols-3 gap-3">
               {PRESETS.map((p) => (
                 <button
                   key={p.id}
@@ -622,14 +622,14 @@ export default function DocuMindDashboard() {
             </div>
 
             {uploadError && (
-              <div className="max-w-2xl w-full rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800 font-medium">
+              <div className="max-w-4xl w-full rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800 font-medium">
                 {uploadError}
               </div>
             )}
 
             {/* Step 3: Dropzone */}
             <div
-              className={`w-full max-w-2xl p-9 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
+              className={`w-full max-w-4xl p-9 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
                 dragOver
                   ? 'border-violet-600 bg-violet-50/50'
                   : 'border-slate-300 bg-white hover:border-violet-400 hover:bg-slate-50'
@@ -713,6 +713,29 @@ export default function DocuMindDashboard() {
                   </div>
                 </>
               )}
+            </div>
+
+            {/* Bottom Capabilities Strip (fills wide screens cleanly) */}
+            <div className="w-full max-w-4xl grid sm:grid-cols-3 gap-4 pt-2">
+              {[
+                {
+                  title: '1. Structured Extraction',
+                  desc: 'Pulls vendor names, totals, due dates, and line items into a clean table automatically.',
+                },
+                {
+                  title: '2. Risk & Anomaly Flags',
+                  desc: 'Highlights overcharges, duplicate SKUs, and contract renewal traps with page citations.',
+                },
+                {
+                  title: '3. 1-Click CSV / JSON',
+                  desc: 'Export extracted data straight to Excel, Xero, QuickBooks, or your internal ERP.',
+                },
+              ].map((card) => (
+                <div key={card.title} className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                  <div className="text-xs font-bold text-slate-900 mb-1">{card.title}</div>
+                  <p className="text-xs text-slate-500 leading-relaxed">{card.desc}</p>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -952,6 +975,7 @@ export default function DocuMindDashboard() {
               <CheckoutButton
                 planName="Business"
                 priceLabel="$499/mo"
+                inrAmount={42499}
                 checkoutUrl={process.env.NEXT_PUBLIC_STRIPE_BUSINESS_URL}
                 highlighted
               />
