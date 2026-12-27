@@ -31,7 +31,7 @@ export default function CheckoutButton({
   const [submitted, setSubmitted] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
-  const upiDeepLink = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${inrAmount}&cu=INR&tn=${encodeURIComponent(`DocuMind ${planName}`)}`;
+  const upiDeepLink = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${inrAmount}&cu=INR&tn=${encodeURIComponent(`Moh-AI DocFlow ${planName}`)}`;
 
   useEffect(() => {
     if (!modalOpen || payMethod !== 'upi') return;
@@ -58,7 +58,7 @@ export default function CheckoutButton({
   const handleUpiConfirm = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    const subject = encodeURIComponent(`DocuMind AI — UPI Payment Confirmation (${planName})`);
+    const subject = encodeURIComponent(`Moh-AI DocFlow — UPI Payment Confirmation (${planName})`);
     const body = encodeURIComponent(
       `Hi Moh-AI Tech,\n\nI just paid ₹${inrAmount.toLocaleString('en-IN')} via UPI for the ${planName} plan (${priceLabel}).\n\nUPI Transaction / UTR ID: ${utr}\nWork Email for Workspace Access: ${email}\n\nPlease activate my account.`
     );
@@ -68,7 +68,7 @@ export default function CheckoutButton({
   const handleCardSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    const subject = encodeURIComponent(`DocuMind AI — ${planName} (${priceLabel}) Onboarding`);
+    const subject = encodeURIComponent(`Moh-AI DocFlow — ${planName} (${priceLabel}) Onboarding`);
     const body = encodeURIComponent(
       `Hi Moh-AI Tech team,\n\nWe'd like to get started with the ${planName} plan (${priceLabel}).\n\nCompany: ${company}\nWork Email: ${email}\n\nPlease send the Stripe/card payment link and workspace invite.`
     );

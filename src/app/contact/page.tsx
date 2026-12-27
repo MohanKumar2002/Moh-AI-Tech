@@ -7,7 +7,7 @@ import { ShieldCheck, Mail, Globe } from 'lucide-react';
 export const metadata: Metadata = {
   title: 'Contact',
   description:
-    'Discuss DocuMind AI or custom AI workflow automation directly with the founder of Moh-AI Tech.',
+    'Discuss Moh-AI DocFlow or custom AI workflow automation directly with the founder of Moh-AI Tech.',
   alternates: {
     canonical: 'https://moh-ai-tech.com/contact',
   },

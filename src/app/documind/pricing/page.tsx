@@ -59,7 +59,7 @@ const PLANS = [
 
 const FAQS = [
   {
-    q: 'Can I test DocuMind AI for free before paying?',
+    q: 'Can I test Moh-AI DocFlow for free before paying?',
     a: 'Yes. Open the Workspace to run the 1-Click Sample Invoice demo, or verify your own Gemini/OpenAI API key for unlimited free extraction.',
   },
   {
@@ -85,7 +85,7 @@ export default function DocuMindPricing() {
             href="/documind"
             className="text-sm font-medium text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5"
           >
-            <ArrowLeft size={15} /> Back to DocuMind AI
+            <ArrowLeft size={15} /> Back to Moh-AI DocFlow
           </Link>
           <Link
             href="/documind/dashboard"
@@ -178,7 +178,7 @@ export default function DocuMindPricing() {
           </div>
           <div className="divide-y divide-slate-100 text-sm">
             {[
-              ['Annual Commitment', 'Rossum / ABBYY: $18,000/yr locked', 'DocuMind: Month-to-month, cancel anytime'],
+              ['Annual Commitment', 'Rossum / ABBYY: $18,000/yr locked', 'Moh-AI DocFlow: Month-to-month, cancel anytime'],
               ['Setup Time', '6–12 weeks template configuration', '5 minutes (BYOK) or 5 days (Done-For-You)'],
               ['Payment Options', 'Enterprise wire only', 'Instant UPI QR (India) + Stripe / Card (Global)'],
             ].map(([feature, legacy, documind]) => (

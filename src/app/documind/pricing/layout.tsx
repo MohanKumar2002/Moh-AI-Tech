@@ -1,8 +1,8 @@
 import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata = buildPageMetadata({
-  title: 'DocuMind AI Pricing — Free, Pro & Enterprise Plans',
-  description: 'Simple transparent pricing for DocuMind AI document intelligence: Free tier, Pro ₹999/month (200 documents), and Business enterprise plans.',
+  title: 'Moh-AI DocFlow Pricing — Starter, Business & Done-For-You Plans',
+  description: 'Transparent B2B pricing for Moh-AI DocFlow document intelligence: Free BYOK workspace, Starter $99/mo, Business $499/mo, and Done-For-You $1,200/mo.',
   path: '/documind/pricing',
 });
 

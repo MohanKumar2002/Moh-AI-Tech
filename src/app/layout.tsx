@@ -13,11 +13,11 @@ export const metadata: Metadata = {
     template: '%s | Moh-AI Tech',
   },
   description:
-    'DocuMind AI & Custom AI Workflow Automation for US, UK, and UAE businesses. Extract PDFs, invoices, and contracts into structured JSON/Excel in seconds.',
+    'Moh-AI DocFlow & Custom AI Workflow Automation for US, UK, and UAE businesses. Extract PDFs, invoices, and contracts into structured JSON/Excel in seconds.',
   keywords: [
     'AI Document Processing',
     'Invoice PDF to JSON',
-    'DocuMind AI',
+    'Moh-AI DocFlow',
     'Custom AI Workflow Automation',
     'AI Automation Agency',
     'Moh-AI Tech',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Moh-AI Tech | AI Document Intelligence & Workflow Automation',
     description:
-      'DocuMind AI & Custom AI Workflow Automation for US, UK, and UAE businesses.',
+      'Moh-AI DocFlow & Custom AI Workflow Automation for US, UK, and UAE businesses.',
     url: 'https://moh-ai-tech.com',
     siteName: 'Moh-AI Tech',
     locale: 'en_US',
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Moh-AI Tech | AI Document Intelligence & Workflow Automation',
     description:
-      'DocuMind AI & Custom AI Workflow Automation for US, UK, and UAE businesses.',
+      'Moh-AI DocFlow & Custom AI Workflow Automation for US, UK, and UAE businesses.',
   },
   robots: {
     index: true,

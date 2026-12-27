@@ -17,7 +17,7 @@ import Footer from '@/components/layout/footer';
 export const metadata: Metadata = {
   title: 'Moh-AI Tech | AI Document Intelligence & Workflow Automation',
   description:
-    'Founder-led AI engineering for US, UK, and UAE businesses. Try DocuMind AI free with your own API key or book a custom AI workflow build.',
+    'Founder-led AI engineering for US, UK, and UAE businesses. Try Moh-AI DocFlow free with your own API key or book a custom AI workflow build.',
   alternates: {
     canonical: 'https://moh-ai-tech.com',
   },
@@ -44,7 +44,7 @@ export default function HomePage() {
           </h1>
 
           <p className="text-lg sm:text-xl text-slate-600 max-w-2xl mb-10 leading-relaxed">
-            Use <strong>DocuMind AI</strong> free right now to extract and chat with your documents—or hire us to
+            Use <strong>Moh-AI DocFlow</strong> free right now to extract and chat with your documents—or hire us to
             build a custom AI workflow integrated into your stack in 5–7 days.
           </p>
 
@@ -53,7 +53,7 @@ export default function HomePage() {
               href="/documind/dashboard"
               className="min-h-[52px] px-8 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-base shadow-lg shadow-violet-600/25 hover:-translate-y-0.5 transition-all inline-flex items-center justify-center gap-2"
             >
-              Try DocuMind AI Free <ChevronRight size={18} />
+              Try Moh-AI DocFlow Free <ChevronRight size={18} />
             </Link>
             <Link
               href="/contact"
@@ -102,7 +102,7 @@ export default function HomePage() {
                   </span>
                 </div>
 
-                <h3 className="text-2xl font-black text-slate-900 mb-3">DocuMind AI</h3>
+                <h3 className="text-2xl font-black text-slate-900 mb-3">Moh-AI DocFlow</h3>
                 <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
                   Upload invoices, contracts, bank statements, or CSVs. Extract structured JSON/Excel and ask cited
                   questions—free &amp; unlimited with your own Gemini/OpenAI key, or managed for your team.
@@ -203,7 +203,7 @@ export default function HomePage() {
             Want to see it on your own document first?
           </h2>
           <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto mb-7">
-            Test DocuMind AI live in your browser, or send 1 sample PDF/workflow to{' '}
+            Test Moh-AI DocFlow live in your browser, or send 1 sample PDF/workflow to{' '}
             <a href="mailto:info@moh-ai-tech.com" className="text-violet-600 font-semibold underline">
               info@moh-ai-tech.com
             </a>{' '}

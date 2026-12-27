@@ -506,7 +506,7 @@ export default function DocuMindDashboard() {
             <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white">
               <BrainCircuit size={16} />
             </div>
-            DocuMind
+            DocFlow
           </Link>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 uppercase tracking-widest">
             BYOK
@@ -993,7 +993,7 @@ export default function DocuMindDashboard() {
               </button>
 
               <div className="text-xs font-bold uppercase tracking-widest text-violet-600 mb-2">
-                DocuMind Business
+                Moh-AI DocFlow Business
               </div>
               <h2 className="text-2xl font-black text-slate-900 mb-2">Done-For-You AI Document Pipelines</h2>
               <p className="text-slate-600 text-sm mb-6 leading-relaxed">

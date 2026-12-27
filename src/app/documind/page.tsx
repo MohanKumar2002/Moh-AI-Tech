@@ -117,7 +117,7 @@ export default function DocuMindLanding() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-slate-700 text-xs font-semibold tracking-wide mb-8"
           >
             <Sparkles size={14} className="text-violet-600" />
-            DocuMind AI · Built for US, UK &amp; UAE Finance, Legal &amp; Ops Teams
+            Moh-AI DocFlow · Built for US, UK &amp; UAE Finance, Legal &amp; Ops Teams
           </motion.div>
 
           <motion.h1
@@ -143,7 +143,7 @@ export default function DocuMindLanding() {
               href="/documind/dashboard"
               className="min-h-[52px] px-8 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-base shadow-lg shadow-violet-600/25 hover:-translate-y-0.5 transition-all inline-flex items-center justify-center gap-2"
             >
-              Open DocuMind Workspace <ChevronRight size={18} />
+              Open DocFlow Workspace <ChevronRight size={18} />
             </Link>
             <Link
               href="/documind/pricing"
@@ -298,7 +298,7 @@ export default function DocuMindLanding() {
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-xs font-bold text-violet-600 uppercase tracking-widest mb-3">
-              Why Teams Switch to DocuMind AI
+              Why Teams Switch to Moh-AI DocFlow
             </h2>
             <p className="text-3xl sm:text-4xl font-black text-slate-900">
               Enterprise accuracy without the $18,000/yr lock-in.
@@ -309,7 +309,7 @@ export default function DocuMindLanding() {
             <div className="grid grid-cols-3 bg-slate-50 border-b border-slate-200 px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
               <div>Capability</div>
               <div>Legacy Enterprise IDP</div>
-              <div className="text-violet-600">DocuMind AI</div>
+              <div className="text-violet-600">Moh-AI DocFlow</div>
             </div>
             {[
               ['Starting Price', '$1,500+/mo (1-yr contract)', 'From $99/mo · Cancel anytime'],

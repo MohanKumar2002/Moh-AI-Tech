@@ -8,7 +8,7 @@ export function ContactForm() {
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [country, setCountry] = useState('United States');
-  const [service, setService] = useState('DocuMind AI / Document Automation');
+  const [service, setService] = useState('Moh-AI DocFlow / Document Automation');
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -148,7 +148,7 @@ export function ContactForm() {
           onChange={(e) => setService(e.target.value)}
           className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-violet-600 outline-none text-sm"
         >
-          <option value="DocuMind AI / Document Automation">DocuMind AI / Document Automation</option>
+          <option value="Moh-AI DocFlow / Document Automation">Moh-AI DocFlow / Document Automation</option>
           <option value="Custom AI Workflow Build">Custom AI Workflow Build (5–7 Days)</option>
           <option value="Other">Other</option>
         </select>
