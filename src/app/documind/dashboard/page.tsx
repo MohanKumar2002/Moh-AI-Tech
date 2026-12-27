@@ -14,19 +14,25 @@ import {
   ArrowUpRight,
   User,
   Sparkles,
+  KeyRound,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import CheckoutButton from '@/components/documind/CheckoutButton';
 
-const MAX_CHATS = 10;
-const STORAGE_KEY = 'documind_b2b_dashboard_v1';
+const MAX_CHATS = 15;
+const STORAGE_KEY = 'documind_b2b_byok_v1';
+const API_KEY_STORAGE = 'documind_user_api_key';
 
 type ViewId = 'upload' | 'chat' | 'extract';
+type ProviderId = 'gemini' | 'openai';
 
 interface LockedDocument {
   id: string;
   name: string;
   size: string;
+  mimeType: string;
+  fileBase64?: string;
+  textContent?: string;
   uploadedAt: number;
   isSample?: boolean;
 }
@@ -57,14 +63,18 @@ export default function DocuMindDashboard() {
   const [inputVal, setInputVal] = useState('');
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [selectedModel, setSelectedModel] = useState('gemini-3.5-flash-lite');
+  const [provider, setProvider] = useState<ProviderId>('gemini');
+  const [userApiKey, setUserApiKey] = useState('');
 
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
+      const savedKey = localStorage.getItem(API_KEY_STORAGE);
+      if (savedKey) setUserApiKey(savedKey);
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed: Session = JSON.parse(saved);
@@ -76,11 +86,21 @@ export default function DocuMindDashboard() {
     }
   }, []);
 
+  const handleApiKeyChange = (val: string) => {
+    setUserApiKey(val);
+    setUploadError(null);
+    try {
+      localStorage.setItem(API_KEY_STORAGE, val);
+    } catch {
+      // ignore
+    }
+  };
+
   const saveSession = useCallback((s: Session) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
     } catch {
-      // ignore
+      // ignore quota limits for large base64 files
     }
     setSession(s);
   }, []);
@@ -95,14 +115,17 @@ export default function DocuMindDashboard() {
   const resetSession = () => {
     localStorage.removeItem(STORAGE_KEY);
     setSession({ doc: null, messages: [], chatsUsed: 0 });
+    setUploadError(null);
     setView('upload');
   };
 
   const loadSampleInvoice = () => {
+    setUploadError(null);
     const doc: LockedDocument = {
       id: 'sample_apex_2026',
       name: 'INV-2026-0842_Apex_Logistics.pdf',
       size: '2.1 MB · 14 line items',
+      mimeType: 'application/pdf',
       uploadedAt: Date.now(),
       isSample: true,
     };
@@ -111,7 +134,7 @@ export default function DocuMindDashboard() {
       id: `w_${Date.now()}`,
       role: 'ai',
       content:
-        'Loaded **INV-2026-0842_Apex_Logistics.pdf** ($14,850.00 USD · Due Jan 15, 2027). Ask me to check fuel surcharges, flag duplicate SKUs, or export JSON/CSV.',
+        'Loaded **INV-2026-0842_Apex_Logistics.pdf** ($14,850.00 USD · Due Jan 15, 2027) in Sample Demo Mode. Click a prompt chip below or upload your own file with your API key.',
       citations: [{ page: 1 }, { page: 3 }],
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
@@ -120,29 +143,65 @@ export default function DocuMindDashboard() {
     setView('chat');
   };
 
-  const processFile = (file: File) => {
+  const processFile = async (file: File) => {
     if (session.doc || uploading) return;
+    if (!userApiKey.trim()) {
+      setUploadError('Please paste your Gemini or OpenAI API key above before uploading your own document (or use Try Sample Invoice).');
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setUploadError('File too large for browser upload (max 4 MB).');
+      return;
+    }
+
     setUploading(true);
-    setTimeout(() => {
+    setUploadError(null);
+
+    try {
+      const isText = /\.(txt|md|csv|json)$/i.test(file.name) || file.type.startsWith('text/');
+      let fileBase64: string | undefined;
+      let textContent: string | undefined;
+
+      if (isText) {
+        textContent = await file.text();
+      } else {
+        const buffer = await file.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        fileBase64 = btoa(binary);
+      }
+
       const doc: LockedDocument = {
         id: `doc_${Date.now()}`,
         name: file.name,
         size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+        mimeType: file.type || 'application/pdf',
+        fileBase64,
+        textContent,
         uploadedAt: Date.now(),
+        isSample: false,
       };
+
       const welcome: Message = {
         id: `w_${Date.now()}`,
         role: 'ai',
-        content: `Loaded **${doc.name}** (${doc.size}). Ask for totals, line-item extraction, or clause verification.`,
+        content: `Loaded **${doc.name}** (${doc.size}) with your ${provider === 'gemini' ? 'Gemini' : 'OpenAI'} key. Ask any question to extract data or verify clauses.`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
+
       saveSession({ doc, messages: [welcome], chatsUsed: 0 });
-      setUploading(false);
       setView('chat');
-    }, 600);
+    } catch {
+      setUploadError('Could not read file. Please try a PDF, CSV, TXT, or Markdown file.');
+    } finally {
+      setUploading(false);
+    }
   };
 
-  const sendMessage = (overrideText?: string) => {
+  const sendMessage = async (overrideText?: string) => {
     const q = (overrideText ?? inputVal).trim();
     if (!q || !session.doc || isTyping) return;
     if (session.chatsUsed >= MAX_CHATS) {
@@ -163,36 +222,62 @@ export default function DocuMindDashboard() {
     if (!overrideText) setInputVal('');
     setIsTyping(true);
 
-    setTimeout(() => {
-      const lower = q.toLowerCase();
-      let replyText = `Extracted from **${session.doc?.name}**: All 14 line items reconciled ($14,850.00 total). Want me to export this to JSON/CSV or check a specific clause?`;
-      let citations: Citation[] = [{ page: 1 }];
+    let replyText = '';
+    let citations: Citation[] = [];
 
+    if (session.doc.isSample) {
+      await new Promise((r) => setTimeout(r, 400));
+      const lower = q.toLowerCase();
       if (lower.includes('surcharge') || lower.includes('flag') || lower.includes('duplicate')) {
         replyText =
           'Audit Complete — 1 Exception Found: Fuel Surcharge (Line #9) is billed at 11.5% ($1,120.00), exceeding your Master Agreement cap of 8%. No duplicate SKUs detected.';
         citations = [{ page: 3 }, { page: 4 }];
-      } else if (lower.includes('json') || lower.includes('export') || lower.includes('total')) {
+      } else {
         replyText =
-          'Vendor: Apex Logistics LLC | Invoice #: INV-2026-0842 | Total: $14,850.00 USD | Due: Jan 15, 2027 | Confidence: 99.4%. Ready for Xero/QuickBooks sync.';
+          'Vendor: Apex Logistics LLC | Invoice #: INV-2026-0842 | Total: $14,850.00 USD | Due: Jan 15, 2027 | Confidence: 99.4%.';
         citations = [{ page: 1 }];
       }
+    } else {
+      try {
+        const res = await fetch('/api/documind/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: q,
+            fileName: session.doc.name,
+            mimeType: session.doc.mimeType,
+            fileBase64: session.doc.fileBase64,
+            textContent: session.doc.textContent,
+            apiKey: userApiKey.trim(),
+            provider,
+          }),
+        });
 
-      const aMsg: Message = {
-        id: `a_${Date.now()}`,
-        role: 'ai',
-        content: replyText,
-        citations,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-
-      saveSession({ ...session, messages: [...updatedMessages, aMsg], chatsUsed: newChats });
-      setIsTyping(false);
-
-      if (newChats >= MAX_CHATS) {
-        setTimeout(() => setShowUpgradeModal(true), 500);
+        const data = await res.json();
+        if (res.ok) {
+          replyText = data.reply;
+        } else {
+          replyText = `Error: ${data.error || 'Could not process document.'}`;
+        }
+      } catch {
+        replyText = 'Network error reaching /api/documind/chat.';
       }
-    }, 500);
+    }
+
+    const aMsg: Message = {
+      id: `a_${Date.now()}`,
+      role: 'ai',
+      content: replyText,
+      citations,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+
+    saveSession({ ...session, messages: [...updatedMessages, aMsg], chatsUsed: newChats });
+    setIsTyping(false);
+
+    if (newChats >= MAX_CHATS) {
+      setTimeout(() => setShowUpgradeModal(true), 500);
+    }
   };
 
   const navItems: { id: ViewId; icon: React.ReactNode; label: string; disabled?: boolean }[] = [
@@ -213,7 +298,7 @@ export default function DocuMindDashboard() {
             DocuMind
           </Link>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 uppercase tracking-widest">
-            B2B
+            BYOK
           </span>
         </div>
 
@@ -243,7 +328,7 @@ export default function DocuMindDashboard() {
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-1.5 relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1 h-full bg-violet-600" />
                 <div className="flex items-center gap-1.5 text-violet-700 font-bold text-[11px] uppercase tracking-wider">
-                  <Lock size={12} /> {session.doc.isSample ? 'Sample Demo' : 'Active Session'}
+                  <Lock size={12} /> {session.doc.isSample ? 'Sample Demo' : 'Live AI'}
                 </div>
                 <div className="text-sm font-semibold text-slate-900 truncate">{session.doc.name}</div>
                 <div className="text-xs text-slate-500">{session.doc.size}</div>
@@ -260,7 +345,7 @@ export default function DocuMindDashboard() {
 
         <div className="p-4 border-t border-slate-100 bg-slate-50/70">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-slate-500">Trial Queries</span>
+            <span className="text-xs font-semibold text-slate-500">Session Queries</span>
             <span className={`text-xs font-bold ${chatsLeft === 0 ? 'text-red-600' : 'text-violet-700'}`}>
               {session.chatsUsed} / {MAX_CHATS}
             </span>
@@ -275,7 +360,7 @@ export default function DocuMindDashboard() {
             onClick={() => setShowUpgradeModal(true)}
             className="w-full min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all"
           >
-            Upgrade to Business
+            Managed Business Plan
           </button>
         </div>
       </aside>
@@ -286,14 +371,13 @@ export default function DocuMindDashboard() {
           <div className="font-semibold text-slate-900 capitalize">{view} Workspace</div>
           <div className="flex items-center gap-3">
             <select
-              aria-label="Select AI Model"
-              value={selectedModel}
-              onChange={(e) => setSelectedModel(e.target.value)}
+              aria-label="Select AI Provider"
+              value={provider}
+              onChange={(e) => setProvider(e.target.value as ProviderId)}
               className="bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-3 py-2 outline-none"
             >
-              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
-              <option value="gpt-4o">GPT-4o</option>
-              <option value="claude-3-5-sonnet">Claude 3.5 Sonnet</option>
+              <option value="gemini">Google Gemini (PDF + Text)</option>
+              <option value="openai">OpenAI GPT-4o-mini (Text/CSV)</option>
             </select>
             <Link
               href="/documind/pricing"
@@ -306,9 +390,39 @@ export default function DocuMindDashboard() {
 
         {/* ── UPLOAD VIEW ── */}
         {view === 'upload' && (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 overflow-y-auto gap-5">
+          <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 overflow-y-auto gap-5">
+            {/* BYOK API Key Card */}
+            <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <KeyRound size={14} className="text-violet-600" />
+                  Step 1: Enter Your {provider === 'gemini' ? 'Gemini' : 'OpenAI'} API Key
+                </label>
+                <span className="text-[11px] text-emerald-700 font-medium">
+                  Stored locally in your browser only
+                </span>
+              </div>
+              <input
+                type="password"
+                value={userApiKey}
+                onChange={(e) => handleApiKeyChange(e.target.value)}
+                placeholder={
+                  provider === 'gemini'
+                    ? 'Paste your free Gemini API key (aistudio.google.com)...'
+                    : 'Paste your OpenAI API key (sk-...)...'
+                }
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 outline-none text-sm"
+              />
+            </div>
+
+            {uploadError && (
+              <div className="max-w-2xl w-full rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800 font-medium">
+                {uploadError}
+              </div>
+            )}
+
             <div
-              className={`w-full max-w-2xl p-12 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
+              className={`w-full max-w-2xl p-10 sm:p-12 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
                 dragOver
                   ? 'border-violet-600 bg-violet-50/50'
                   : session.doc
@@ -333,7 +447,7 @@ export default function DocuMindDashboard() {
                 ref={fileInputRef}
                 type="file"
                 className="hidden"
-                accept=".pdf,.doc,.docx,.txt,.md,.csv"
+                accept=".pdf,.txt,.md,.csv,.json"
                 onChange={(e) => {
                   if (e.target.files?.[0]) processFile(e.target.files[0]);
                 }}
@@ -342,7 +456,7 @@ export default function DocuMindDashboard() {
               {uploading ? (
                 <div className="flex flex-col items-center gap-4">
                   <div className="w-12 h-12 rounded-full border-4 border-slate-200 border-t-violet-600 animate-spin" />
-                  <p className="text-slate-600 font-medium text-sm">Indexing document...</p>
+                  <p className="text-slate-600 font-medium text-sm">Loading document...</p>
                 </div>
               ) : session.doc ? (
                 <>
@@ -375,9 +489,11 @@ export default function DocuMindDashboard() {
                   <div className="w-16 h-16 bg-violet-100 rounded-2xl flex items-center justify-center text-violet-700 mb-5">
                     <UploadCloud size={28} />
                   </div>
-                  <h3 className="text-2xl font-bold text-slate-900 mb-2">Drop an invoice, contract, or CSV</h3>
+                  <h3 className="text-2xl font-bold text-slate-900 mb-2">
+                    Step 2: Drop a PDF, CSV, TXT, or Markdown
+                  </h3>
                   <p className="text-slate-500 text-sm mb-7 max-w-md">
-                    Supports PDF, DOCX, CSV, TXT, and Markdown (up to 25 MB).
+                    Uses your own API key for real AI extraction (up to 4 MB), or try the 1-click sample below.
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-3">
                     <span className="px-7 py-3 bg-violet-600 text-white font-bold text-sm rounded-xl shadow-md hover:bg-indigo-600 transition-all">
@@ -391,7 +507,7 @@ export default function DocuMindDashboard() {
                       }}
                       className="px-6 py-3 bg-slate-900 text-white font-bold text-sm rounded-xl hover:bg-slate-800 transition-all inline-flex items-center gap-2"
                     >
-                      <Sparkles size={15} /> Try Sample Invoice (1-Click)
+                      <Sparkles size={15} /> Try Sample Invoice (No Key Needed)
                     </button>
                   </div>
                 </>
@@ -419,7 +535,7 @@ export default function DocuMindDashboard() {
                     {msg.role === 'ai' ? <BrainCircuit size={16} /> : <User size={16} />}
                   </div>
                   <div
-                    className={`px-4 py-3 rounded-2xl text-sm leading-relaxed ${
+                    className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
                       msg.role === 'user'
                         ? 'bg-slate-900 text-white rounded-tr-sm'
                         : 'bg-slate-50 border border-slate-200 text-slate-800 rounded-tl-sm'
@@ -447,7 +563,7 @@ export default function DocuMindDashboard() {
                     <BrainCircuit size={16} />
                   </div>
                   <div className="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
-                    Analyzing document...
+                    Analyzing document with {provider === 'gemini' ? 'Gemini' : 'OpenAI'}...
                   </div>
                 </div>
               )}
@@ -456,8 +572,8 @@ export default function DocuMindDashboard() {
 
             <div className="px-6 py-2 bg-slate-50 border-t border-slate-100 flex flex-wrap gap-2">
               {[
-                'Flag freight surcharges above 8%',
-                'Extract invoice total & due date as JSON',
+                'Summarize key totals, dates, and action items',
+                'Flag any risks, surcharges, or anomalies',
               ].map((prompt) => (
                 <button
                   key={prompt}
@@ -480,7 +596,7 @@ export default function DocuMindDashboard() {
                   disabled={chatsLeft <= 0 || isTyping}
                   placeholder={
                     chatsLeft <= 0
-                      ? 'Trial query limit reached. Upgrade to continue.'
+                      ? 'Session query limit reached. Upgrade for unlimited.'
                       : 'Ask for totals, line items, risks, or cited clauses...'
                   }
                   className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 outline-none disabled:opacity-50"
@@ -543,9 +659,9 @@ export default function DocuMindDashboard() {
               <div className="text-xs font-bold uppercase tracking-widest text-violet-600 mb-2">
                 DocuMind Business
               </div>
-              <h2 className="text-2xl font-black text-slate-900 mb-2">Unlock Unlimited Document Workflows</h2>
+              <h2 className="text-2xl font-black text-slate-900 mb-2">Done-For-You AI Document Pipelines</h2>
               <p className="text-slate-600 text-sm mb-6 leading-relaxed">
-                Get 10,000 pages/month, custom invoice/contract schemas, and direct Xero/QuickBooks/webhook sync.
+                No API keys needed—get 10,000 pages/month, custom invoice/contract schemas, and direct Xero/QuickBooks sync.
               </p>
 
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-6">
