@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(ip, { limit: 15, windowMs: 60_000, identifier: 'documind-verify' });
+    if (!rl.success) {
+      return NextResponse.json({ valid: false, error: 'Too many requests. Please wait a minute.' }, { status: 429 });
+    }
     const { apiKey, provider = 'gemini' } = await req.json();
     const key = (apiKey || '').trim();
 

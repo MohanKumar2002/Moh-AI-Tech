@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const QA_SYSTEM_PROMPT = `You are DocuMind AI, an enterprise B2B document intelligence assistant by Moh-AI Tech.
 Analyze the provided document accurately. Extract totals, dates, vendors, line items, risks, or clauses clearly.
@@ -18,6 +19,12 @@ Extract key fields and line items from the provided document and return ONLY val
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(ip, { limit: 30, windowMs: 60_000, identifier: 'documind-chat' });
+    if (!rl.success) {
+      return NextResponse.json({ error: 'Rate limit exceeded. Please wait a minute.' }, { status: 429 });
+    }
+
     const body = await req.json();
     const {
       question,
@@ -35,10 +42,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Question is required.' }, { status: 400 });
     }
 
-    const activeKey = (apiKey || process.env.GEMINI_API_KEY || '').trim();
+    const activeKey = (apiKey || '').trim();
     if (!activeKey) {
       return NextResponse.json(
-        { error: 'Please verify your own Gemini or OpenAI API key to analyze real documents.' },
+        { error: 'A valid user-supplied Gemini or OpenAI API key is required.' },
         { status: 400 }
       );
     }

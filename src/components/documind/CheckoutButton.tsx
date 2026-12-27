@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import QRCode from 'qrcode';
 import { ArrowUpRight, CheckCircle2, Copy, CreditCard, QrCode, Smartphone, X } from 'lucide-react';
 
 const UPI_ID = 'mohanmohanmk684@oksbi';
@@ -28,9 +29,16 @@ export default function CheckoutButton({
   const [utr, setUtr] = useState('');
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
   const upiDeepLink = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${inrAmount}&cu=INR&tn=${encodeURIComponent(`DocuMind ${planName}`)}`;
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiDeepLink)}`;
+
+  useEffect(() => {
+    if (!modalOpen || payMethod !== 'upi') return;
+    QRCode.toDataURL(upiDeepLink, { width: 200, margin: 1 })
+      .then((url) => setQrDataUrl(url))
+      .catch(() => setQrDataUrl(''));
+  }, [modalOpen, payMethod, upiDeepLink]);
 
   const handleClick = () => {
     if (checkoutUrl && checkoutUrl.startsWith('http')) {
@@ -149,13 +157,19 @@ export default function CheckoutButton({
             ) : payMethod === 'upi' ? (
               <div className="space-y-4">
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center">
-                  <img
-                    src={qrUrl}
-                    alt={`UPI QR Code for ${UPI_ID}`}
-                    width={190}
-                    height={190}
-                    className="rounded-xl border border-slate-200 bg-white p-2 mb-3"
-                  />
+                  {qrDataUrl ? (
+                    <img
+                      src={qrDataUrl}
+                      alt={`UPI QR Code for ${UPI_ID}`}
+                      width={190}
+                      height={190}
+                      className="rounded-xl border border-slate-200 bg-white p-2 mb-3"
+                    />
+                  ) : (
+                    <div className="w-[190px] h-[190px] rounded-xl border border-slate-200 bg-white flex items-center justify-center text-xs text-slate-400 mb-3">
+                      Generating QR...
+                    </div>
+                  )}
                   <div className="text-xs text-slate-500 mb-1">
                     Scan with GPay, PhonePe, Paytm, or BHIM (₹{inrAmount.toLocaleString('en-IN')})
                   </div>
