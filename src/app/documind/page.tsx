@@ -30,61 +30,80 @@ export default function DocuMindLanding() {
       <section className="relative pt-12 sm:pt-16 pb-20 px-6 lg:px-12 overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-[420px] bg-violet-500/10 rounded-full blur-[110px] -z-10 pointer-events-none" />
 
-        {/* Subtle Floating Document Cards (Desktop only) */}
+        {/* Subtle Floating Mini PDF Document Sheets (Desktop only, fictional data) */}
         <motion.div
           animate={{ y: [0, -10, 0] }}
           transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-          className="hidden xl:flex items-center gap-3 absolute top-24 left-10 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-lg shadow-slate-200/60"
+          className="hidden xl:block absolute top-16 left-8 w-52 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-3.5 shadow-xl shadow-slate-200/70 -rotate-3 text-left"
         >
-          <div className="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center">
-            <FileText size={18} />
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+            <span className="text-[10px] font-black tracking-wide text-slate-900">NORTHSTAR FREIGHT</span>
+            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-white">INVOICE</span>
           </div>
-          <div className="text-left">
-            <div className="text-xs font-bold text-slate-900">Vendor_Invoice_842.pdf</div>
-            <div className="text-[11px] text-emerald-700 font-semibold">$14,850.00 · JSON Ready</div>
+          <div className="text-[9px] text-slate-500 mb-2">INV-0842 · Bill To: Demo Corp</div>
+          <div className="space-y-1 text-[9px] text-slate-600 border-b border-slate-100 pb-2 mb-2">
+            <div className="flex justify-between"><span>Air Freight</span><span className="font-semibold">$9,800</span></div>
+            <div className="flex justify-between"><span>Handling</span><span className="font-semibold">$3,930</span></div>
+            <div className="flex justify-between text-amber-700 font-semibold"><span>Fuel Surcharge</span><span>$1,120</span></div>
+          </div>
+          <div className="flex justify-between items-center text-[10px] font-black text-slate-900">
+            <span>TOTAL</span>
+            <span className="text-emerald-700">$14,850.00</span>
           </div>
         </motion.div>
 
         <motion.div
           animate={{ y: [0, 10, 0] }}
           transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="hidden xl:flex items-center gap-3 absolute top-28 right-10 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-lg shadow-slate-200/60"
+          className="hidden xl:block absolute top-16 right-8 w-52 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-3.5 shadow-xl shadow-slate-200/70 rotate-3 text-left"
         >
-          <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-            <ShieldAlert size={18} />
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+            <span className="text-[10px] font-black tracking-wide text-slate-900">MASTER AGREEMENT</span>
+            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">CLAUSE</span>
           </div>
-          <div className="text-left">
-            <div className="text-xs font-bold text-slate-900">MSA_Contract_2027.pdf</div>
-            <div className="text-[11px] text-amber-700 font-semibold">60-Day Auto-Renewal Flagged</div>
+          <div className="space-y-1.5 text-[9px] text-slate-600 mb-2">
+            <div className="h-1.5 w-full bg-slate-100 rounded" />
+            <div className="p-1.5 rounded bg-amber-50 border border-amber-200 text-amber-800 font-semibold">
+              Sec 4.1: 60-day auto-renewal notice required
+            </div>
+            <div className="h-1.5 w-4/5 bg-slate-100 rounded" />
           </div>
+          <div className="text-[9px] font-bold text-violet-700">AI Flagged · Page 7</div>
         </motion.div>
 
         <motion.div
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-          className="hidden xl:flex items-center gap-3 absolute top-72 left-14 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-lg shadow-slate-200/60"
+          className="hidden xl:block absolute top-64 left-12 w-52 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-3.5 shadow-xl shadow-slate-200/70 rotate-2 text-left"
         >
-          <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-            <Landmark size={18} />
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+            <span className="text-[10px] font-black tracking-wide text-slate-900">HARBOR BANK</span>
+            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">STATEMENT</span>
           </div>
-          <div className="text-left">
-            <div className="text-xs font-bold text-slate-900">Chase_Statement_Nov.pdf</div>
-            <div className="text-[11px] text-slate-600 font-medium">$112,450 · Reconciled</div>
+          <div className="space-y-1 text-[9px] text-slate-600 border-b border-slate-100 pb-2 mb-2">
+            <div className="flex justify-between"><span>Credits</span><span className="text-emerald-700 font-semibold">+$64,200</span></div>
+            <div className="flex justify-between"><span>Debits</span><span className="font-semibold">-$38,910</span></div>
+          </div>
+          <div className="flex justify-between items-center text-[10px] font-black text-slate-900">
+            <span>ENDING BAL</span>
+            <span>$112,450</span>
           </div>
         </motion.div>
 
         <motion.div
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut' }}
-          className="hidden xl:flex items-center gap-3 absolute top-72 right-14 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-lg shadow-slate-200/60"
+          className="hidden xl:block absolute top-64 right-12 w-52 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-3.5 shadow-xl shadow-slate-200/70 -rotate-2 text-left"
         >
-          <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-            <FileSpreadsheet size={18} />
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+            <span className="text-[10px] font-black tracking-wide text-slate-900">PURCHASE ORDER</span>
+            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-violet-100 text-violet-700">CSV SYNC</span>
           </div>
-          <div className="text-left">
-            <div className="text-xs font-bold text-slate-900">PO_Batch_4092.csv</div>
-            <div className="text-[11px] text-violet-700 font-semibold">142 Line Items · Exported</div>
+          <div className="space-y-1 text-[9px] text-slate-600 mb-2">
+            <div className="flex justify-between"><span>PO #4092</span><span>142 SKUs</span></div>
+            <div className="flex justify-between"><span>Status</span><span className="text-emerald-700 font-semibold">Reconciled</span></div>
           </div>
+          <div className="text-[9px] font-bold text-slate-500">Exported to QuickBooks</div>
         </motion.div>
 
         <motion.div
