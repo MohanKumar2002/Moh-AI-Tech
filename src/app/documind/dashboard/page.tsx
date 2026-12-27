@@ -106,19 +106,67 @@ const PRESETS: { id: PresetId; label: string; desc: string; icon: React.ReactNod
   },
 ];
 
-const SAMPLE_EXTRACTED: ExtractedData = {
-  summary: 'Invoice INV-2026-0842 from Apex Logistics LLC totaling $14,850.00 USD with 1 flagged fuel surcharge.',
-  fields: [
-    { label: 'Vendor', value: 'Apex Logistics LLC', page: 'Pg 1' },
-    { label: 'Invoice #', value: 'INV-2026-0842', page: 'Pg 1' },
-    { label: 'Total Due', value: '$14,850.00 USD', page: 'Pg 1' },
-    { label: 'Due Date', value: 'Jan 15, 2027', page: 'Pg 1' },
-  ],
-  lineItems: [
-    { item: 'Freight Linehaul (Chicago -> Dallas)', amount: '$9,800.00', flag: 'OK' },
-    { item: 'Pallet Handling & Cross-Dock', amount: '$3,930.00', flag: 'OK' },
-    { item: 'Fuel Surcharge (11.5%)', amount: '$1,120.00', flag: 'Exceeds 8% Cap' },
-  ],
+const SAMPLES: Record<PresetId, { docName: string; size: string; welcome: string; extracted: ExtractedData }> = {
+  invoice: {
+    docName: 'INV-2026-0842_Apex_Logistics.pdf',
+    size: '2.1 MB · 14 line items',
+    welcome:
+      'Loaded **INV-2026-0842_Apex_Logistics.pdf**. Structured fields and flagged exceptions are shown on the left—export CSV/JSON anytime or ask follow-up questions here.',
+    extracted: {
+      summary: 'Invoice INV-2026-0842 from Apex Logistics LLC totaling $14,850.00 USD with 1 flagged fuel surcharge.',
+      fields: [
+        { label: 'Vendor', value: 'Apex Logistics LLC', page: 'Pg 1' },
+        { label: 'Invoice #', value: 'INV-2026-0842', page: 'Pg 1' },
+        { label: 'Total Due', value: '$14,850.00 USD', page: 'Pg 1' },
+        { label: 'Due Date', value: 'Jan 15, 2027', page: 'Pg 1' },
+      ],
+      lineItems: [
+        { item: 'Freight Linehaul (Chicago -> Dallas)', amount: '$9,800.00', flag: 'OK' },
+        { item: 'Pallet Handling & Cross-Dock', amount: '$3,930.00', flag: 'OK' },
+        { item: 'Fuel Surcharge (11.5%)', amount: '$1,120.00', flag: 'Exceeds 8% Cap' },
+      ],
+    },
+  },
+  contract: {
+    docName: 'MSA_CloudVendor_2027.pdf',
+    size: '1.4 MB · 18 pages',
+    welcome:
+      'Loaded **MSA_CloudVendor_2027.pdf**. Extracted key renewal & liability clauses on the left—export CSV/JSON or ask about specific risks.',
+    extracted: {
+      summary: 'Master Services Agreement with a 60-day auto-renewal trap and uncapped indemnification on Section 9.',
+      fields: [
+        { label: 'Counterparty', value: 'Northstar Systems Inc.', page: 'Pg 1' },
+        { label: 'Annual Value', value: '$48,000.00 USD', page: 'Pg 3' },
+        { label: 'Auto-Renewal', value: '60-day prior notice', page: 'Pg 7' },
+        { label: 'Liability Cap', value: '12 months fees', page: 'Pg 11' },
+      ],
+      lineItems: [
+        { item: 'Sec 4.1 — Auto-Renewal Clause', amount: '$48,000/yr', flag: '60-day lock-in warning' },
+        { item: 'Sec 9.2 — IP Indemnification', amount: 'Uncapped', flag: 'Review with Legal' },
+        { item: 'Sec 12.1 — Data Privacy (GDPR)', amount: 'Included', flag: 'OK' },
+      ],
+    },
+  },
+  bank: {
+    docName: 'Chase_Business_Nov2026.pdf',
+    size: '940 KB · 6 pages',
+    welcome:
+      'Loaded **Chase_Business_Nov2026.pdf**. Reconciled inflows, outflows, and recurring SaaS charges on the left.',
+    extracted: {
+      summary: 'Business checking statement showing $64,200 inflows, $38,910 outflows, and 1 duplicate SaaS charge.',
+      fields: [
+        { label: 'Account', value: 'Chase Platinum Checking', page: 'Pg 1' },
+        { label: 'Total Credits', value: '$64,200.00', page: 'Pg 1' },
+        { label: 'Total Debits', value: '$38,910.00', page: 'Pg 1' },
+        { label: 'Ending Balance', value: '$112,450.00', page: 'Pg 1' },
+      ],
+      lineItems: [
+        { item: 'AWS Cloud Services (Monthly)', amount: '$1,840.00', flag: 'OK' },
+        { item: 'Stripe Payout #8841', amount: '+$18,500.00', flag: 'OK' },
+        { item: 'Duplicate Software Seat Charge', amount: '$499.00', flag: 'Possible Duplicate' },
+      ],
+    },
+  },
 };
 
 export default function DocuMindDashboard() {
@@ -206,7 +254,8 @@ export default function DocuMindDashboard() {
 
   const saveSession = useCallback((s: Session) => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      const safeDoc = s.doc ? { ...s.doc, fileBase64: undefined } : null;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...s, doc: safeDoc }));
     } catch {
       // ignore quota errors
     }
@@ -259,29 +308,29 @@ export default function DocuMindDashboard() {
     }
   };
 
-  const loadSampleInvoice = () => {
+  const loadSample = (targetPreset: PresetId = preset) => {
     setUploadError(null);
+    const sample = SAMPLES[targetPreset];
     const doc: LockedDocument = {
-      id: 'sample_apex_2026',
-      name: 'INV-2026-0842_Apex_Logistics.pdf',
-      size: '2.1 MB · 14 line items',
+      id: `sample_${targetPreset}_2026`,
+      name: sample.docName,
+      size: sample.size,
       mimeType: 'application/pdf',
       uploadedAt: Date.now(),
       isSample: true,
-      preset: 'invoice',
+      preset: targetPreset,
     };
 
     const welcome: Message = {
       id: `w_${Date.now()}`,
       role: 'ai',
-      content:
-        'Loaded **INV-2026-0842_Apex_Logistics.pdf**. Structured fields and flagged exceptions are shown on the left—export CSV/JSON anytime or ask follow-up questions here.',
+      content: sample.welcome,
       citations: [{ page: 1 }, { page: 3 }],
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    setPreset('invoice');
-    saveSession({ doc, messages: [welcome], extracted: SAMPLE_EXTRACTED, chatsUsed: 0 });
+    setPreset(targetPreset);
+    saveSession({ doc, messages: [welcome], extracted: sample.extracted, chatsUsed: 0 });
     setView('workspace');
   };
 
@@ -291,8 +340,8 @@ export default function DocuMindDashboard() {
       setUploadError('Please verify a valid Gemini or OpenAI API key above before uploading.');
       return;
     }
-    if (file.size > 4 * 1024 * 1024) {
-      setUploadError('File too large for browser upload (max 4 MB).');
+    if (file.size > 2.5 * 1024 * 1024) {
+      setUploadError('Free browser demo supports files up to 2.5 MB. For 1,000+ PDFs or large files, use our Business Batch Pipeline.');
       return;
     }
 
@@ -671,10 +720,14 @@ export default function DocuMindDashboard() {
                     <UploadCloud size={26} />
                   </div>
                   <h3 className="text-xl font-bold text-slate-900 mb-1.5">
-                    Step 3: Drop a PDF, CSV, TXT, or Markdown
+                    Step 3: Drop a Business PDF, CSV, TXT, or Markdown
                   </h3>
                   <p className="text-slate-500 text-xs mb-6 max-w-md">
-                    Uses your verified key for unlimited extraction &amp; CSV/JSON export, or try the 1-click sample.
+                    Up to 2.5 MB per file in browser demo. Need <strong>1,000+ PDFs/month</strong>?{' '}
+                    <Link href="/documind/pricing" className="text-violet-600 font-semibold underline">
+                      Use our Batch Pipeline
+                    </Link>
+                    .
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-3">
                     <button
@@ -699,11 +752,11 @@ export default function DocuMindDashboard() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        loadSampleInvoice();
+                        loadSample(preset);
                       }}
                       className="px-6 py-2.5 bg-slate-900 text-white font-bold text-sm rounded-xl hover:bg-slate-800 transition-all inline-flex items-center gap-2"
                     >
-                      <Sparkles size={15} /> Try Sample Invoice (No Key Needed)
+                      <Sparkles size={15} /> Try {activePreset.label.split(' ')[0]} Sample (No Key)
                     </button>
                   </div>
                 </>
