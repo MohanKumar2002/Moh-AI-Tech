@@ -443,7 +443,13 @@ export default function DocuMindDashboard() {
                 if (!session.doc && e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
               }}
               onClick={() => {
-                if (!session.doc) fileInputRef.current?.click();
+                if (!session.doc) {
+                  if (!userApiKey.trim()) {
+                    setUploadError('Enter your Gemini or OpenAI API key above first to unlock Browse Files.');
+                    return;
+                  }
+                  fileInputRef.current?.click();
+                }
               }}
             >
               <input
@@ -499,9 +505,25 @@ export default function DocuMindDashboard() {
                     Uses your own API key for real AI extraction (up to 4 MB), or try the 1-click sample below.
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-3">
-                    <span className="px-7 py-3 bg-violet-600 text-white font-bold text-sm rounded-xl shadow-md hover:bg-indigo-600 transition-all">
-                      Browse Files
-                    </span>
+                    <button
+                      type="button"
+                      disabled={!userApiKey.trim()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!userApiKey.trim()) {
+                          setUploadError('Enter your Gemini or OpenAI API key above first to unlock Browse Files.');
+                          return;
+                        }
+                        fileInputRef.current?.click();
+                      }}
+                      className={`px-7 py-3 font-bold text-sm rounded-xl transition-all ${
+                        userApiKey.trim()
+                          ? 'bg-violet-600 text-white shadow-md hover:bg-indigo-600 cursor-pointer'
+                          : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                      }`}
+                    >
+                      {userApiKey.trim() ? 'Browse Files' : 'Enter API Key to Browse'}
+                    </button>
                     <button
                       type="button"
                       onClick={(e) => {
