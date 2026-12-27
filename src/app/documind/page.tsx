@@ -24,7 +24,7 @@ export default function DocuMindLanding() {
   return (
     <div className="min-h-screen bg-[#F7F8FC] text-slate-900 font-sans antialiased">
       {/* ── HERO ── */}
-      <section className="relative pt-28 sm:pt-36 pb-20 px-6 lg:px-12 overflow-hidden">
+      <section className="relative pt-12 sm:pt-16 pb-20 px-6 lg:px-12 overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-[420px] bg-violet-500/10 rounded-full blur-[110px] -z-10 pointer-events-none" />
 
         <motion.div

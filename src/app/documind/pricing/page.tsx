@@ -78,7 +78,7 @@ const FAQS = [
 
 export default function DocuMindPricing() {
   return (
-    <div className="min-h-screen bg-[#F7F8FC] text-slate-900 font-sans antialiased pt-28 pb-20 px-6 lg:px-12">
+    <div className="min-h-screen bg-[#F7F8FC] text-slate-900 font-sans antialiased pt-8 pb-20 px-6 lg:px-12">
       <div className="max-w-7xl mx-auto space-y-16">
         <div className="flex items-center justify-between">
           <Link

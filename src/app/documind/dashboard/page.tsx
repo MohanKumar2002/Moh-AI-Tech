@@ -449,7 +449,7 @@ export default function DocuMindDashboard() {
   const activePreset = PRESETS.find((p) => p.id === (session.doc?.preset || preset)) || PRESETS[0];
 
   return (
-    <div className="flex h-screen bg-[#F7F8FC] font-sans text-slate-800 pt-16">
+    <div className="flex h-screen bg-[#F7F8FC] font-sans text-slate-800">
       {/* ── SIDEBAR ── */}
       <aside className="w-60 bg-white border-r border-slate-200 hidden md:flex flex-col flex-shrink-0 z-10">
         <div className="h-14 px-5 border-b border-slate-100 flex items-center justify-between">
@@ -470,22 +470,20 @@ export default function DocuMindDashboard() {
           </div>
           <button
             onClick={() => setView('upload')}
-            className={`w-full min-h-[40px] flex items-center gap-2.5 px-3 rounded-xl text-sm font-medium transition-all ${
-              view === 'upload' ? 'bg-violet-50 text-violet-700 font-semibold' : 'hover:bg-slate-50 text-slate-600'
-            }`}
+            className={`w-full min-h-[40px] flex items-center gap-2.5 px-3 rounded-xl text-sm font-medium transition-all ${view === 'upload' ? 'bg-violet-50 text-violet-700 font-semibold' : 'hover:bg-slate-50 text-slate-600'
+              }`}
           >
             <UploadCloud size={17} /> New Upload
           </button>
           <button
             onClick={() => session.doc && setView('workspace')}
             disabled={!session.doc}
-            className={`w-full min-h-[40px] flex items-center gap-2.5 px-3 rounded-xl text-sm font-medium transition-all ${
-              view === 'workspace'
-                ? 'bg-violet-50 text-violet-700 font-semibold'
-                : !session.doc
+            className={`w-full min-h-[40px] flex items-center gap-2.5 px-3 rounded-xl text-sm font-medium transition-all ${view === 'workspace'
+              ? 'bg-violet-50 text-violet-700 font-semibold'
+              : !session.doc
                 ? 'opacity-40 cursor-not-allowed text-slate-500'
                 : 'hover:bg-slate-50 text-slate-600'
-            }`}
+              }`}
           >
             <FileText size={17} /> Split Workspace
           </button>
@@ -606,11 +604,10 @@ export default function DocuMindDashboard() {
                   key={p.id}
                   type="button"
                   onClick={() => setPreset(p.id)}
-                  className={`p-3.5 rounded-2xl border text-left transition-all ${
-                    preset === p.id
-                      ? 'bg-violet-50 border-violet-500 shadow-sm'
-                      : 'bg-white border-slate-200 hover:border-slate-300'
-                  }`}
+                  className={`p-3.5 rounded-2xl border text-left transition-all ${preset === p.id
+                    ? 'bg-violet-50 border-violet-500 shadow-sm'
+                    : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
                 >
                   <div className="flex items-center gap-2 font-bold text-xs text-slate-900 mb-1">
                     <span className="text-violet-600">{p.icon}</span>
@@ -692,11 +689,10 @@ export default function DocuMindDashboard() {
                         }
                         fileInputRef.current?.click();
                       }}
-                      className={`px-6 py-2.5 font-bold text-sm rounded-xl transition-all ${
-                        keyStatus === 'valid'
-                          ? 'bg-violet-600 text-white shadow-md hover:bg-indigo-600 cursor-pointer'
-                          : 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                      }`}
+                      className={`px-6 py-2.5 font-bold text-sm rounded-xl transition-all ${keyStatus === 'valid'
+                        ? 'bg-violet-600 text-white shadow-md hover:bg-indigo-600 cursor-pointer'
+                        : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                        }`}
                     >
                       {keyStatus === 'valid' ? 'Browse Files' : 'Verify API Key to Browse'}
                     </button>
@@ -841,20 +837,18 @@ export default function DocuMindDashboard() {
                     className={`flex gap-3 max-w-2xl ${msg.role === 'user' ? 'ml-auto flex-row-reverse' : ''}`}
                   >
                     <div
-                      className={`w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center ${
-                        msg.role === 'ai'
-                          ? 'bg-violet-100 text-violet-700 border border-violet-200'
-                          : 'bg-slate-100 text-slate-700 border border-slate-200'
-                      }`}
+                      className={`w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center ${msg.role === 'ai'
+                        ? 'bg-violet-100 text-violet-700 border border-violet-200'
+                        : 'bg-slate-100 text-slate-700 border border-slate-200'
+                        }`}
                     >
                       {msg.role === 'ai' ? <BrainCircuit size={16} /> : <User size={16} />}
                     </div>
                     <div
-                      className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
-                        msg.role === 'user'
-                          ? 'bg-slate-900 text-white rounded-tr-sm'
-                          : 'bg-slate-50 border border-slate-200 text-slate-800 rounded-tl-sm'
-                      }`}
+                      className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${msg.role === 'user'
+                        ? 'bg-slate-900 text-white rounded-tr-sm'
+                        : 'bg-slate-50 border border-slate-200 text-slate-800 rounded-tl-sm'
+                        }`}
                     >
                       <div>{msg.content}</div>
                       {msg.citations && msg.citations.length > 0 && (
