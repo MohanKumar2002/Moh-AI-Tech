@@ -1,8 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const SYSTEM_PROMPT = `You are DocuMind AI, an enterprise B2B document intelligence assistant by Moh-AI Tech.
+const QA_SYSTEM_PROMPT = `You are DocuMind AI, an enterprise B2B document intelligence assistant by Moh-AI Tech.
 Analyze the provided document accurately. Extract totals, dates, vendors, line items, risks, or clauses clearly.
 Always cite page numbers or section names when visible in the document. Be concise, accurate, and structured.`;
+
+const EXTRACT_SYSTEM_PROMPT = `You are DocuMind AI's structured extraction engine.
+Extract key fields and line items from the provided document and return ONLY valid JSON (no markdown fences) matching this exact schema:
+{
+  "summary": "1-sentence executive summary",
+  "fields": [
+    { "label": "Field Name", "value": "Extracted Value", "page": "Pg 1" }
+  ],
+  "lineItems": [
+    { "item": "Line item or clause description", "amount": "$0.00 or N/A", "flag": "OK or Warning note" }
+  ]
+}`;
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,6 +27,8 @@ export async function POST(req: NextRequest) {
       textContent,
       apiKey,
       provider = 'gemini',
+      mode = 'qa',
+      preset = 'invoice',
     } = body;
 
     if (!question?.trim()) {
@@ -24,15 +38,20 @@ export async function POST(req: NextRequest) {
     const activeKey = (apiKey || process.env.GEMINI_API_KEY || '').trim();
     if (!activeKey) {
       return NextResponse.json(
-        { error: 'Please enter your own Gemini or OpenAI API key to analyze real documents.' },
+        { error: 'Please verify your own Gemini or OpenAI API key to analyze real documents.' },
         { status: 400 }
       );
     }
 
+    const systemPrompt =
+      mode === 'extract'
+        ? `${EXTRACT_SYSTEM_PROMPT}\nFocus preset: ${preset.toUpperCase()}.`
+        : `${QA_SYSTEM_PROMPT}\nActive focus preset: ${preset}.`;
+
     if (provider === 'openai') {
       const contentText = textContent
-        ? `Document (${fileName}):\n${textContent.slice(0, 40000)}\n\nQuestion: ${question}`
-        : `Document (${fileName}) is binary/PDF. Please switch provider to Gemini for native PDF reading, or upload TXT/CSV.\n\nQuestion: ${question}`;
+        ? `Document (${fileName}):\n${textContent.slice(0, 40000)}\n\nTask: ${question}`
+        : `Document (${fileName}) is binary/PDF. Switch provider to Gemini for native PDF reading, or upload TXT/CSV.\n\nTask: ${question}`;
 
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
@@ -43,7 +62,7 @@ export async function POST(req: NextRequest) {
         body: JSON.stringify({
           model: 'gpt-4o-mini',
           messages: [
-            { role: 'system', content: SYSTEM_PROMPT },
+            { role: 'system', content: systemPrompt },
             { role: 'user', content: contentText },
           ],
         }),
@@ -54,10 +73,8 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: `OpenAI error (${res.status}): ${errText}` }, { status: res.status });
       }
       const data = await res.json();
-      return NextResponse.json({
-        reply: data.choices?.[0]?.message?.content || 'No response returned.',
-        model: 'gpt-4o-mini',
-      });
+      const rawReply = data.choices?.[0]?.message?.content || '';
+      return NextResponse.json({ reply: rawReply, model: 'gpt-4o-mini' });
     }
 
     // Gemini (supports native PDF via inlineData + text files)
@@ -72,7 +89,7 @@ export async function POST(req: NextRequest) {
     } else if (textContent) {
       parts.push({ text: `Document (${fileName}):\n${textContent.slice(0, 80000)}` });
     }
-    parts.push({ text: `User Question: ${question}` });
+    parts.push({ text: `Task: ${question}` });
 
     const models = ['gemini-3.5-flash-lite', 'gemini-2.0-flash'];
     let lastError = '';
@@ -83,7 +100,7 @@ export async function POST(req: NextRequest) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: 'user', parts }],
         }),
       });

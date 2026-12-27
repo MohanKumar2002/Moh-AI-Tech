@@ -6,7 +6,6 @@ import {
   BrainCircuit,
   MessageSquare,
   FileText,
-  BarChart3,
   UploadCloud,
   Lock,
   CheckCircle2,
@@ -15,16 +14,41 @@ import {
   User,
   Sparkles,
   KeyRound,
+  Download,
+  Copy,
+  AlertTriangle,
+  FileSpreadsheet,
+  ShieldAlert,
+  Landmark,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import CheckoutButton from '@/components/documind/CheckoutButton';
 
 const MAX_SAMPLE_CHATS = 15;
-const STORAGE_KEY = 'documind_b2b_byok_v1';
+const STORAGE_KEY = 'documind_b2b_byok_v2';
 const API_KEY_STORAGE = 'documind_user_api_key';
 
-type ViewId = 'upload' | 'chat' | 'extract';
+type ViewId = 'upload' | 'workspace';
 type ProviderId = 'gemini' | 'openai';
+type PresetId = 'invoice' | 'contract' | 'bank';
+
+interface ExtractedField {
+  label: string;
+  value: string;
+  page?: string;
+}
+
+interface ExtractedLineItem {
+  item: string;
+  amount: string;
+  flag: string;
+}
+
+interface ExtractedData {
+  summary: string;
+  fields: ExtractedField[];
+  lineItems: ExtractedLineItem[];
+}
 
 interface LockedDocument {
   id: string;
@@ -35,6 +59,7 @@ interface LockedDocument {
   textContent?: string;
   uploadedAt: number;
   isSample?: boolean;
+  preset: PresetId;
 }
 
 interface Citation {
@@ -53,22 +78,65 @@ interface Message {
 interface Session {
   doc: LockedDocument | null;
   messages: Message[];
+  extracted: ExtractedData | null;
   chatsUsed: number;
 }
 
+const PRESETS: { id: PresetId; label: string; desc: string; icon: React.ReactNode; prompts: string[] }[] = [
+  {
+    id: 'invoice',
+    label: 'Invoice & AP Auditor',
+    desc: 'Extract totals, vendor, due dates & flag surcharges',
+    icon: <FileSpreadsheet size={16} />,
+    prompts: ['Flag any surcharges above 8% or duplicate SKUs', 'Verify invoice total and payment terms'],
+  },
+  {
+    id: 'contract',
+    label: 'Contract Risk Reviewer',
+    desc: 'Spot renewal traps, liability caps & termination clauses',
+    icon: <ShieldAlert size={16} />,
+    prompts: ['List top 3 legal or financial risks in this contract', 'Extract auto-renewal and termination notice period'],
+  },
+  {
+    id: 'bank',
+    label: 'Bank Statement Reconciler',
+    desc: 'Summarize inflows, outflows & unusual transactions',
+    icon: <Landmark size={16} />,
+    prompts: ['Summarize total credits, debits, and ending balance', 'Flag any recurring subscriptions or large outliers'],
+  },
+];
+
+const SAMPLE_EXTRACTED: ExtractedData = {
+  summary: 'Invoice INV-2026-0842 from Apex Logistics LLC totaling $14,850.00 USD with 1 flagged fuel surcharge.',
+  fields: [
+    { label: 'Vendor', value: 'Apex Logistics LLC', page: 'Pg 1' },
+    { label: 'Invoice #', value: 'INV-2026-0842', page: 'Pg 1' },
+    { label: 'Total Due', value: '$14,850.00 USD', page: 'Pg 1' },
+    { label: 'Due Date', value: 'Jan 15, 2027', page: 'Pg 1' },
+  ],
+  lineItems: [
+    { item: 'Freight Linehaul (Chicago -> Dallas)', amount: '$9,800.00', flag: 'OK' },
+    { item: 'Pallet Handling & Cross-Dock', amount: '$3,930.00', flag: 'OK' },
+    { item: 'Fuel Surcharge (11.5%)', amount: '$1,120.00', flag: 'Exceeds 8% Cap' },
+  ],
+};
+
 export default function DocuMindDashboard() {
   const [view, setView] = useState<ViewId>('upload');
-  const [session, setSession] = useState<Session>({ doc: null, messages: [], chatsUsed: 0 });
+  const [session, setSession] = useState<Session>({ doc: null, messages: [], extracted: null, chatsUsed: 0 });
   const [isTyping, setIsTyping] = useState(false);
+  const [isExtracting, setIsExtracting] = useState(false);
   const [inputVal, setInputVal] = useState('');
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [provider, setProvider] = useState<ProviderId>('gemini');
+  const [preset, setPreset] = useState<PresetId>('invoice');
   const [userApiKey, setUserApiKey] = useState('');
   const [keyStatus, setKeyStatus] = useState<'idle' | 'verifying' | 'valid' | 'invalid'>('idle');
   const [keyError, setKeyError] = useState<string | null>(null);
+  const [copiedJson, setCopiedJson] = useState(false);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -84,10 +152,13 @@ export default function DocuMindDashboard() {
       if (saved) {
         const parsed: Session = JSON.parse(saved);
         setSession(parsed);
-        if (parsed.doc) setView('chat');
+        if (parsed.doc) {
+          setPreset(parsed.doc.preset || 'invoice');
+          setView('workspace');
+        }
       }
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }, []);
 
@@ -137,7 +208,7 @@ export default function DocuMindDashboard() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
     } catch {
-      // ignore quota limits for large base64 files
+      // ignore quota errors
     }
     setSession(s);
   }, []);
@@ -152,9 +223,40 @@ export default function DocuMindDashboard() {
 
   const resetSession = () => {
     localStorage.removeItem(STORAGE_KEY);
-    setSession({ doc: null, messages: [], chatsUsed: 0 });
+    setSession({ doc: null, messages: [], extracted: null, chatsUsed: 0 });
     setUploadError(null);
     setView('upload');
+  };
+
+  const runStructuredExtraction = async (doc: LockedDocument, currentMessages: Message[]) => {
+    setIsExtracting(true);
+    try {
+      const res = await fetch('/api/documind/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: `Extract all key fields, totals, dates, and line items for this ${doc.preset} document.`,
+          fileName: doc.name,
+          mimeType: doc.mimeType,
+          fileBase64: doc.fileBase64,
+          textContent: doc.textContent,
+          apiKey: userApiKey.trim(),
+          provider,
+          mode: 'extract',
+          preset: doc.preset,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.reply) {
+        const cleaned = data.reply.replace(/```json|```/g, '').trim();
+        const parsed: ExtractedData = JSON.parse(cleaned);
+        saveSession({ doc, messages: currentMessages, extracted: parsed, chatsUsed: 0 });
+      }
+    } catch {
+      // Keep workspace usable even if JSON parse fails
+    } finally {
+      setIsExtracting(false);
+    }
   };
 
   const loadSampleInvoice = () => {
@@ -166,19 +268,21 @@ export default function DocuMindDashboard() {
       mimeType: 'application/pdf',
       uploadedAt: Date.now(),
       isSample: true,
+      preset: 'invoice',
     };
 
     const welcome: Message = {
       id: `w_${Date.now()}`,
       role: 'ai',
       content:
-        'Loaded **INV-2026-0842_Apex_Logistics.pdf** ($14,850.00 USD · Due Jan 15, 2027) in Sample Demo Mode. Click a prompt chip below or upload your own file with your API key.',
+        'Loaded **INV-2026-0842_Apex_Logistics.pdf**. Structured fields and flagged exceptions are shown on the left—export CSV/JSON anytime or ask follow-up questions here.',
       citations: [{ page: 1 }, { page: 3 }],
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    saveSession({ doc, messages: [welcome], chatsUsed: 0 });
-    setView('chat');
+    setPreset('invoice');
+    saveSession({ doc, messages: [welcome], extracted: SAMPLE_EXTRACTED, chatsUsed: 0 });
+    setView('workspace');
   };
 
   const processFile = async (file: File) => {
@@ -221,20 +325,22 @@ export default function DocuMindDashboard() {
         textContent,
         uploadedAt: Date.now(),
         isSample: false,
+        preset,
       };
 
       const welcome: Message = {
         id: `w_${Date.now()}`,
         role: 'ai',
-        content: `Loaded **${doc.name}** (${doc.size}) with your ${provider === 'gemini' ? 'Gemini' : 'OpenAI'} key. Ask any question to extract data or verify clauses.`,
+        content: `Loaded **${doc.name}** (${doc.size}) in **${PRESETS.find((p) => p.id === preset)?.label}** mode. Extracting structured fields on the left...`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
-      saveSession({ doc, messages: [welcome], chatsUsed: 0 });
-      setView('chat');
+      saveSession({ doc, messages: [welcome], extracted: null, chatsUsed: 0 });
+      setView('workspace');
+      setUploading(false);
+      await runStructuredExtraction(doc, [welcome]);
     } catch {
       setUploadError('Could not read file. Please try a PDF, CSV, TXT, or Markdown file.');
-    } finally {
       setUploading(false);
     }
   };
@@ -264,11 +370,11 @@ export default function DocuMindDashboard() {
     let citations: Citation[] = [];
 
     if (session.doc.isSample) {
-      await new Promise((r) => setTimeout(r, 400));
+      await new Promise((r) => setTimeout(r, 350));
       const lower = q.toLowerCase();
       if (lower.includes('surcharge') || lower.includes('flag') || lower.includes('duplicate')) {
         replyText =
-          'Audit Complete — 1 Exception Found: Fuel Surcharge (Line #9) is billed at 11.5% ($1,120.00), exceeding your Master Agreement cap of 8%. No duplicate SKUs detected.';
+          'Audit Complete — 1 Exception Found: Fuel Surcharge (Line #3) is billed at 11.5% ($1,120.00), exceeding your Master Agreement cap of 8%. No duplicate SKUs detected.';
         citations = [{ page: 3 }, { page: 4 }];
       } else {
         replyText =
@@ -288,15 +394,13 @@ export default function DocuMindDashboard() {
             textContent: session.doc.textContent,
             apiKey: userApiKey.trim(),
             provider,
+            mode: 'qa',
+            preset: session.doc.preset,
           }),
         });
 
         const data = await res.json();
-        if (res.ok) {
-          replyText = data.reply;
-        } else {
-          replyText = `Error: ${data.error || 'Could not process document.'}`;
-        }
+        replyText = res.ok ? data.reply : `Error: ${data.error || 'Could not process document.'}`;
       } catch {
         replyText = 'Network error reaching /api/documind/chat.';
       }
@@ -318,20 +422,40 @@ export default function DocuMindDashboard() {
     }
   };
 
-  const navItems: { id: ViewId; icon: React.ReactNode; label: string; disabled?: boolean }[] = [
-    { id: 'upload', icon: <UploadCloud size={18} />, label: 'Document' },
-    { id: 'chat', icon: <MessageSquare size={18} />, label: 'Cited Q&A', disabled: !session.doc },
-    { id: 'extract', icon: <BarChart3 size={18} />, label: 'JSON / CSV Export', disabled: !session.doc },
-  ];
+  const downloadCsv = () => {
+    if (!session.extracted) return;
+    const rows = [
+      ['Type', 'Label / Item', 'Value / Amount', 'Note / Page'],
+      ...session.extracted.fields.map((f) => ['Field', f.label, f.value, f.page || '']),
+      ...session.extracted.lineItems.map((l) => ['LineItem', l.item, l.amount, l.flag]),
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${session.doc?.name || 'documind'}_extracted.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const copyJson = () => {
+    if (!session.extracted) return;
+    navigator.clipboard.writeText(JSON.stringify(session.extracted, null, 2));
+    setCopiedJson(true);
+    setTimeout(() => setCopiedJson(false), 2000);
+  };
+
+  const activePreset = PRESETS.find((p) => p.id === (session.doc?.preset || preset)) || PRESETS[0];
 
   return (
     <div className="flex h-screen bg-[#F7F8FC] font-sans text-slate-800 pt-16">
       {/* ── SIDEBAR ── */}
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col flex-shrink-0 z-10">
-        <div className="h-16 px-5 border-b border-slate-100 flex items-center justify-between">
-          <Link href="/documind" className="flex items-center gap-2 font-black text-lg text-slate-900">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white">
-              <BrainCircuit size={18} />
+      <aside className="w-60 bg-white border-r border-slate-200 hidden md:flex flex-col flex-shrink-0 z-10">
+        <div className="h-14 px-5 border-b border-slate-100 flex items-center justify-between">
+          <Link href="/documind" className="flex items-center gap-2 font-black text-base text-slate-900">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white">
+              <BrainCircuit size={16} />
             </div>
             DocuMind
           </Link>
@@ -342,40 +466,45 @@ export default function DocuMindDashboard() {
 
         <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
           <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-3 mb-2">
-            Workspace
+            Navigation
           </div>
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => !item.disabled && setView(item.id)}
-              disabled={item.disabled}
-              className={`w-full min-h-[42px] flex items-center gap-3 px-3 rounded-xl text-sm font-medium transition-all ${
-                view === item.id
-                  ? 'bg-violet-50 text-violet-700 font-semibold'
-                  : item.disabled
-                  ? 'opacity-40 cursor-not-allowed text-slate-500'
-                  : 'hover:bg-slate-50 text-slate-600'
-              }`}
-            >
-              {item.icon} {item.label}
-            </button>
-          ))}
+          <button
+            onClick={() => setView('upload')}
+            className={`w-full min-h-[40px] flex items-center gap-2.5 px-3 rounded-xl text-sm font-medium transition-all ${
+              view === 'upload' ? 'bg-violet-50 text-violet-700 font-semibold' : 'hover:bg-slate-50 text-slate-600'
+            }`}
+          >
+            <UploadCloud size={17} /> New Upload
+          </button>
+          <button
+            onClick={() => session.doc && setView('workspace')}
+            disabled={!session.doc}
+            className={`w-full min-h-[40px] flex items-center gap-2.5 px-3 rounded-xl text-sm font-medium transition-all ${
+              view === 'workspace'
+                ? 'bg-violet-50 text-violet-700 font-semibold'
+                : !session.doc
+                ? 'opacity-40 cursor-not-allowed text-slate-500'
+                : 'hover:bg-slate-50 text-slate-600'
+            }`}
+          >
+            <FileText size={17} /> Split Workspace
+          </button>
 
           {session.doc && (
             <div className="mt-6 pt-5 border-t border-slate-100 px-1 space-y-3">
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-1.5 relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1 h-full bg-violet-600" />
-                <div className="flex items-center gap-1.5 text-violet-700 font-bold text-[11px] uppercase tracking-wider">
-                  <Lock size={12} /> {session.doc.isSample ? 'Sample Demo' : 'Live AI'}
+                <div className="flex items-center gap-1.5 text-violet-700 font-bold text-[10px] uppercase tracking-wider">
+                  <Lock size={11} /> {session.doc.isSample ? 'Sample Demo' : 'Live AI'}
                 </div>
-                <div className="text-sm font-semibold text-slate-900 truncate">{session.doc.name}</div>
-                <div className="text-xs text-slate-500">{session.doc.size}</div>
+                <div className="text-xs font-semibold text-slate-900 truncate">{session.doc.name}</div>
+                <div className="text-[11px] text-slate-500">{session.doc.size}</div>
               </div>
               <button
                 onClick={resetSession}
-                className="w-full min-h-[38px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5"
+                className="w-full min-h-[36px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5"
               >
-                <RefreshCw size={13} /> Upload New Document
+                <RefreshCw size={12} /> Switch Document
               </button>
             </div>
           )}
@@ -392,13 +521,13 @@ export default function DocuMindDashboard() {
           </div>
           <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden mb-4">
             <div
-              className={`h-full transition-all ${chatsLeft === 0 ? 'bg-red-500' : 'bg-violet-600'}`}
+              className={`h-full transition-all ${!isUnlimited && chatsLeft === 0 ? 'bg-red-500' : 'bg-violet-600'}`}
               style={{ width: `${Math.min(chatPct, 100)}%` }}
             />
           </div>
           <button
             onClick={() => setShowUpgradeModal(true)}
-            className="w-full min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all"
+            className="w-full min-h-[38px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all"
           >
             Managed Business Plan
           </button>
@@ -406,15 +535,17 @@ export default function DocuMindDashboard() {
       </aside>
 
       {/* ── MAIN AREA ── */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-        <header className="h-16 px-6 bg-white/85 backdrop-blur-md border-b border-slate-200 flex items-center justify-between flex-shrink-0 z-10">
-          <div className="font-semibold text-slate-900 capitalize">{view} Workspace</div>
+      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <header className="h-14 px-6 bg-white/90 backdrop-blur-md border-b border-slate-200 flex items-center justify-between flex-shrink-0">
+          <div className="font-semibold text-sm text-slate-900 flex items-center gap-2">
+            {view === 'upload' ? 'Document Intelligence Setup' : `${activePreset.label} · ${session.doc?.name}`}
+          </div>
           <div className="flex items-center gap-3">
             <select
               aria-label="Select AI Provider"
               value={provider}
               onChange={(e) => setProvider(e.target.value as ProviderId)}
-              className="bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-3 py-2 outline-none"
+              className="bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-3 py-1.5 outline-none"
             >
               <option value="gemini">Google Gemini (PDF + Text)</option>
               <option value="openai">OpenAI GPT-4o-mini (Text/CSV)</option>
@@ -430,8 +561,8 @@ export default function DocuMindDashboard() {
 
         {/* ── UPLOAD VIEW ── */}
         {view === 'upload' && (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 overflow-y-auto gap-5">
-            {/* BYOK API Key Card */}
+          <div className="flex-1 flex flex-col items-center justify-center p-6 overflow-y-auto gap-5">
+            {/* Step 1: API Key Verification */}
             <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
@@ -452,7 +583,7 @@ export default function DocuMindDashboard() {
                       ? 'Paste your free Gemini API key (aistudio.google.com)...'
                       : 'Paste your OpenAI API key (sk-...)...'
                   }
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 outline-none text-sm"
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-violet-600 outline-none text-sm"
                 />
                 <button
                   type="button"
@@ -468,18 +599,39 @@ export default function DocuMindDashboard() {
               )}
             </div>
 
+            {/* Step 2: Industry Preset */}
+            <div className="w-full max-w-2xl grid sm:grid-cols-3 gap-3">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPreset(p.id)}
+                  className={`p-3.5 rounded-2xl border text-left transition-all ${
+                    preset === p.id
+                      ? 'bg-violet-50 border-violet-500 shadow-sm'
+                      : 'bg-white border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 font-bold text-xs text-slate-900 mb-1">
+                    <span className="text-violet-600">{p.icon}</span>
+                    {p.label}
+                  </div>
+                  <p className="text-[11px] text-slate-500 leading-snug">{p.desc}</p>
+                </button>
+              ))}
+            </div>
+
             {uploadError && (
               <div className="max-w-2xl w-full rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800 font-medium">
                 {uploadError}
               </div>
             )}
 
+            {/* Step 3: Dropzone */}
             <div
-              className={`w-full max-w-2xl p-10 sm:p-12 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
+              className={`w-full max-w-2xl p-9 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
                 dragOver
                   ? 'border-violet-600 bg-violet-50/50'
-                  : session.doc
-                  ? 'border-slate-200 bg-slate-50 opacity-75'
                   : 'border-slate-300 bg-white hover:border-violet-400 hover:bg-slate-50'
               }`}
               onDragOver={(e) => {
@@ -514,45 +666,19 @@ export default function DocuMindDashboard() {
 
               {uploading ? (
                 <div className="flex flex-col items-center gap-4">
-                  <div className="w-12 h-12 rounded-full border-4 border-slate-200 border-t-violet-600 animate-spin" />
+                  <div className="w-10 h-10 rounded-full border-4 border-slate-200 border-t-violet-600 animate-spin" />
                   <p className="text-slate-600 font-medium text-sm">Loading document...</p>
                 </div>
-              ) : session.doc ? (
-                <>
-                  <Lock size={44} className="text-slate-400 mb-4" />
-                  <h3 className="text-xl font-bold text-slate-900 mb-2">Document Loaded</h3>
-                  <p className="text-slate-500 text-sm mb-6 max-w-md">{session.doc.name} is active.</p>
-                  <div className="flex gap-3">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setView('chat');
-                      }}
-                      className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm"
-                    >
-                      Open Cited Q&amp;A
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        resetSession();
-                      }}
-                      className="px-6 py-2.5 bg-white border border-slate-200 rounded-xl font-bold text-sm"
-                    >
-                      New Document
-                    </button>
-                  </div>
-                </>
               ) : (
                 <>
-                  <div className="w-16 h-16 bg-violet-100 rounded-2xl flex items-center justify-center text-violet-700 mb-5">
-                    <UploadCloud size={28} />
+                  <div className="w-14 h-14 bg-violet-100 rounded-2xl flex items-center justify-center text-violet-700 mb-4">
+                    <UploadCloud size={26} />
                   </div>
-                  <h3 className="text-2xl font-bold text-slate-900 mb-2">
-                    Step 2: Drop a PDF, CSV, TXT, or Markdown
+                  <h3 className="text-xl font-bold text-slate-900 mb-1.5">
+                    Step 3: Drop a PDF, CSV, TXT, or Markdown
                   </h3>
-                  <p className="text-slate-500 text-sm mb-7 max-w-md">
-                    Uses your own API key for real AI extraction (up to 4 MB), or try the 1-click sample below.
+                  <p className="text-slate-500 text-xs mb-6 max-w-md">
+                    Uses your verified key for unlimited extraction &amp; CSV/JSON export, or try the 1-click sample.
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-3">
                     <button
@@ -566,7 +692,7 @@ export default function DocuMindDashboard() {
                         }
                         fileInputRef.current?.click();
                       }}
-                      className={`px-7 py-3 font-bold text-sm rounded-xl transition-all ${
+                      className={`px-6 py-2.5 font-bold text-sm rounded-xl transition-all ${
                         keyStatus === 'valid'
                           ? 'bg-violet-600 text-white shadow-md hover:bg-indigo-600 cursor-pointer'
                           : 'bg-slate-200 text-slate-500 cursor-not-allowed'
@@ -580,7 +706,7 @@ export default function DocuMindDashboard() {
                         e.stopPropagation();
                         loadSampleInvoice();
                       }}
-                      className="px-6 py-3 bg-slate-900 text-white font-bold text-sm rounded-xl hover:bg-slate-800 transition-all inline-flex items-center gap-2"
+                      className="px-6 py-2.5 bg-slate-900 text-white font-bold text-sm rounded-xl hover:bg-slate-800 transition-all inline-flex items-center gap-2"
                     >
                       <Sparkles size={15} /> Try Sample Invoice (No Key Needed)
                     </button>
@@ -591,120 +717,186 @@ export default function DocuMindDashboard() {
           </div>
         )}
 
-        {/* ── CHAT VIEW ── */}
-        {view === 'chat' && session.doc && (
-          <div className="flex-1 flex flex-col bg-white min-h-0">
-            <div className="flex-1 overflow-y-auto p-6 space-y-5">
-              {session.messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex gap-3 max-w-3xl ${msg.role === 'user' ? 'ml-auto flex-row-reverse' : ''}`}
-                >
-                  <div
-                    className={`w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center ${
-                      msg.role === 'ai'
-                        ? 'bg-violet-100 text-violet-700 border border-violet-200'
-                        : 'bg-slate-100 text-slate-700 border border-slate-200'
-                    }`}
+        {/* ── SPLIT-SCREEN WORKSPACE ── */}
+        {view === 'workspace' && session.doc && (
+          <div className="flex-1 grid lg:grid-cols-12 min-h-0 overflow-hidden">
+            {/* LEFT PANE: Structured Extraction + Export */}
+            <div className="lg:col-span-5 bg-slate-50 border-r border-slate-200 p-5 overflow-y-auto space-y-5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+                  Extracted Data
+                </h2>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={!session.extracted}
+                    onClick={downloadCsv}
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
                   >
-                    {msg.role === 'ai' ? <BrainCircuit size={16} /> : <User size={16} />}
-                  </div>
-                  <div
-                    className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
-                      msg.role === 'user'
-                        ? 'bg-slate-900 text-white rounded-tr-sm'
-                        : 'bg-slate-50 border border-slate-200 text-slate-800 rounded-tl-sm'
-                    }`}
+                    <Download size={13} /> CSV
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!session.extracted}
+                    onClick={copyJson}
+                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
                   >
-                    <div>{msg.content}</div>
-                    {msg.citations && msg.citations.length > 0 && (
-                      <div className="mt-2 pt-2 border-t border-slate-200/80 flex flex-wrap gap-1.5">
-                        {msg.citations.map((c, idx) => (
-                          <span
-                            key={idx}
-                            className="text-[11px] font-semibold bg-violet-100 text-violet-700 px-2 py-0.5 rounded"
-                          >
-                            {c.page ? `Page ${c.page}` : `Source ${idx + 1}`}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                    <Copy size={13} /> {copiedJson ? 'Copied!' : 'JSON'}
+                  </button>
                 </div>
-              ))}
-              {isTyping && (
-                <div className="flex gap-3">
-                  <div className="w-8 h-8 rounded-full bg-violet-100 text-violet-700 border border-violet-200 flex items-center justify-center">
-                    <BrainCircuit size={16} />
+              </div>
+
+              {isExtracting ? (
+                <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">
+                  Extracting structured fields &amp; line items...
+                </div>
+              ) : session.extracted ? (
+                <>
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-700 leading-relaxed">
+                    <div className="font-bold text-slate-900 mb-1">Executive Summary</div>
+                    {session.extracted.summary}
                   </div>
-                  <div className="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
-                    Analyzing document with {provider === 'gemini' ? 'Gemini' : 'OpenAI'}...
+
+                  <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                    <div className="px-4 py-2.5 bg-slate-100/70 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Key Fields
+                    </div>
+                    <div className="divide-y divide-slate-100">
+                      {session.extracted.fields.map((f, i) => (
+                        <div key={i} className="px-4 py-2.5 flex items-center justify-between text-xs">
+                          <span className="text-slate-500">{f.label}</span>
+                          <span className="font-bold text-slate-900">
+                            {f.value}{' '}
+                            {f.page && (
+                              <span className="ml-1 text-[10px] bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded">
+                                {f.page}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
+
+                  {session.extracted.lineItems.length > 0 && (
+                    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                      <div className="px-4 py-2.5 bg-slate-100/70 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        Line Items / Clauses
+                      </div>
+                      <div className="divide-y divide-slate-100">
+                        {session.extracted.lineItems.map((l, i) => {
+                          const isWarn = l.flag && l.flag.toLowerCase() !== 'ok';
+                          return (
+                            <div key={i} className="px-4 py-2.5 text-xs space-y-1">
+                              <div className="flex justify-between font-semibold text-slate-900">
+                                <span>{l.item}</span>
+                                <span>{l.amount}</span>
+                              </div>
+                              <div className={`inline-flex items-center gap-1 text-[11px] font-semibold ${isWarn ? 'text-amber-700' : 'text-emerald-700'}`}>
+                                {isWarn ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />} {l.flag}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">
+                  Ask a question on the right or re-upload to extract structured fields.
                 </div>
               )}
-              <div ref={chatEndRef} />
             </div>
 
-            <div className="px-6 py-2 bg-slate-50 border-t border-slate-100 flex flex-wrap gap-2">
-              {[
-                'Summarize key totals, dates, and action items',
-                'Flag any risks, surcharges, or anomalies',
-              ].map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => sendMessage(prompt)}
-                  className="text-xs font-medium px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-violet-400"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
+            {/* RIGHT PANE: Cited Q&A */}
+            <div className="lg:col-span-7 flex flex-col bg-white min-h-0">
+              <div className="flex-1 overflow-y-auto p-6 space-y-5">
+                {session.messages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`flex gap-3 max-w-2xl ${msg.role === 'user' ? 'ml-auto flex-row-reverse' : ''}`}
+                  >
+                    <div
+                      className={`w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center ${
+                        msg.role === 'ai'
+                          ? 'bg-violet-100 text-violet-700 border border-violet-200'
+                          : 'bg-slate-100 text-slate-700 border border-slate-200'
+                      }`}
+                    >
+                      {msg.role === 'ai' ? <BrainCircuit size={16} /> : <User size={16} />}
+                    </div>
+                    <div
+                      className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
+                        msg.role === 'user'
+                          ? 'bg-slate-900 text-white rounded-tr-sm'
+                          : 'bg-slate-50 border border-slate-200 text-slate-800 rounded-tl-sm'
+                      }`}
+                    >
+                      <div>{msg.content}</div>
+                      {msg.citations && msg.citations.length > 0 && (
+                        <div className="mt-2 pt-2 border-t border-slate-200/80 flex flex-wrap gap-1.5">
+                          {msg.citations.map((c, idx) => (
+                            <span
+                              key={idx}
+                              className="text-[11px] font-semibold bg-violet-100 text-violet-700 px-2 py-0.5 rounded"
+                            >
+                              {c.page ? `Page ${c.page}` : `Source ${idx + 1}`}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {isTyping && (
+                  <div className="flex gap-3">
+                    <div className="w-8 h-8 rounded-full bg-violet-100 text-violet-700 border border-violet-200 flex items-center justify-center">
+                      <BrainCircuit size={16} />
+                    </div>
+                    <div className="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+                      Analyzing document with {provider === 'gemini' ? 'Gemini' : 'OpenAI'}...
+                    </div>
+                  </div>
+                )}
+                <div ref={chatEndRef} />
+              </div>
 
-            <div className="p-4 bg-white border-t border-slate-200">
-              <div className="max-w-4xl mx-auto flex gap-3">
-                <input
-                  type="text"
-                  value={inputVal}
-                  onChange={(e) => setInputVal(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-                  disabled={chatsLeft <= 0 || isTyping}
-                  placeholder={
-                    chatsLeft <= 0
-                      ? 'Session query limit reached. Upgrade for unlimited.'
-                      : 'Ask for totals, line items, risks, or cited clauses...'
-                  }
-                  className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 outline-none disabled:opacity-50"
-                />
-                <button
-                  onClick={() => sendMessage()}
-                  disabled={!inputVal.trim() || chatsLeft <= 0 || isTyping}
-                  aria-label="Send message"
-                  className="w-12 bg-violet-600 text-white rounded-xl flex items-center justify-center hover:bg-indigo-600 disabled:opacity-40 transition-colors"
-                >
-                  <MessageSquare size={18} />
-                </button>
+              <div className="px-5 py-2 bg-slate-50 border-t border-slate-100 flex flex-wrap gap-2">
+                {activePreset.prompts.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => sendMessage(prompt)}
+                    className="text-xs font-medium px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-violet-400"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+
+              <div className="p-4 bg-white border-t border-slate-200">
+                <div className="flex gap-3">
+                  <input
+                    type="text"
+                    value={inputVal}
+                    onChange={(e) => setInputVal(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+                    disabled={(!isUnlimited && chatsLeft <= 0) || isTyping}
+                    placeholder="Ask for totals, line items, risks, or cited clauses..."
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:border-violet-600 outline-none disabled:opacity-50"
+                  />
+                  <button
+                    onClick={() => sendMessage()}
+                    disabled={!inputVal.trim() || (!isUnlimited && chatsLeft <= 0) || isTyping}
+                    aria-label="Send message"
+                    className="w-12 bg-violet-600 text-white rounded-xl flex items-center justify-center hover:bg-indigo-600 disabled:opacity-40 transition-colors"
+                  >
+                    <MessageSquare size={18} />
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-
-        {/* ── EXTRACT VIEW ── */}
-        {view === 'extract' && session.doc && (
-          <div className="flex-1 flex flex-col items-center justify-center bg-slate-50 p-8 text-center">
-            <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-200 flex items-center justify-center text-violet-600 mb-5">
-              <FileText size={28} />
-            </div>
-            <h2 className="text-2xl font-black text-slate-900 mb-2">Structured JSON &amp; ERP Export</h2>
-            <p className="text-slate-600 text-sm max-w-md mb-7">
-              Automated Xero, QuickBooks, and webhook JSON sync is included in the Business &amp; Done-For-You plans.
-            </p>
-            <button
-              onClick={() => setShowUpgradeModal(true)}
-              className="px-7 py-3 bg-slate-900 text-white font-bold text-sm rounded-xl shadow-md hover:bg-slate-800 transition-all"
-            >
-              View Business Plans
-            </button>
           </div>
         )}
       </main>
