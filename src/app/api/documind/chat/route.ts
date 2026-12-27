@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const QA_SYSTEM_PROMPT = `You are DocuMind AI, an enterprise B2B document intelligence assistant by Moh-AI Tech.
-Analyze the provided document accurately. Extract totals, dates, vendors, line items, risks, or clauses clearly.
-Always cite page numbers or section names when visible in the document. Be concise, accurate, and structured.`;
+GUARDRAIL: You ONLY process business, financial, legal, tax, or operational documents (invoices, contracts, bank statements, POs, reports, CSVs).
+If the user uploads an unrelated document (e.g., novels, textbooks, fiction, memes) or asks off-topic general chat questions, politely decline and state that DocuMind AI is strictly for business document intelligence.
+Analyze valid business documents accurately, extract totals/dates/risks, and always cite page numbers or section names.`;
 
-const EXTRACT_SYSTEM_PROMPT = `You are DocuMind AI's structured extraction engine.
-Extract key fields and line items from the provided document and return ONLY valid JSON (no markdown fences) matching this exact schema:
+const EXTRACT_SYSTEM_PROMPT = `You are DocuMind AI's structured extraction engine for business documents ONLY (invoices, contracts, statements, reports, CSVs).
+If the document is non-business (e.g. a novel or textbook), return: {"summary":"Declined: Non-business document.","fields":[],"lineItems":[]}.
+Otherwise extract key fields and line items and return ONLY valid JSON (no markdown fences) matching this exact schema:
 {
   "summary": "1-sentence executive summary",
   "fields": [

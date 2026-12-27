@@ -626,11 +626,10 @@ export default function DocuMindDashboard() {
 
             {/* Step 3: Dropzone */}
             <div
-              className={`w-full max-w-4xl p-9 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
-                dragOver
-                  ? 'border-violet-600 bg-violet-50/50'
-                  : 'border-slate-300 bg-white hover:border-violet-400 hover:bg-slate-50'
-              }`}
+              className={`w-full max-w-4xl p-9 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center text-center transition-all cursor-pointer ${dragOver
+                ? 'border-violet-600 bg-violet-50/50'
+                : 'border-slate-300 bg-white hover:border-violet-400 hover:bg-slate-50'
+                }`}
               onDragOver={(e) => {
                 e.preventDefault();
                 if (!session.doc) setDragOver(true);
