@@ -15,6 +15,9 @@ import {
   Clock,
   Lock,
   Sparkles,
+  FileText,
+  Landmark,
+  ShieldAlert,
 } from 'lucide-react';
 
 export default function DocuMindLanding() {
@@ -26,6 +29,63 @@ export default function DocuMindLanding() {
       {/* ── HERO ── */}
       <section className="relative pt-12 sm:pt-16 pb-20 px-6 lg:px-12 overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-[420px] bg-violet-500/10 rounded-full blur-[110px] -z-10 pointer-events-none" />
+
+        {/* Subtle Floating Document Cards (Desktop only) */}
+        <motion.div
+          animate={{ y: [0, -10, 0] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+          className="hidden xl:flex items-center gap-3 absolute top-24 left-10 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-lg shadow-slate-200/60"
+        >
+          <div className="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center">
+            <FileText size={18} />
+          </div>
+          <div className="text-left">
+            <div className="text-xs font-bold text-slate-900">Vendor_Invoice_842.pdf</div>
+            <div className="text-[11px] text-emerald-700 font-semibold">$14,850.00 · JSON Ready</div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          animate={{ y: [0, 10, 0] }}
+          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+          className="hidden xl:flex items-center gap-3 absolute top-28 right-10 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-lg shadow-slate-200/60"
+        >
+          <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <ShieldAlert size={18} />
+          </div>
+          <div className="text-left">
+            <div className="text-xs font-bold text-slate-900">MSA_Contract_2027.pdf</div>
+            <div className="text-[11px] text-amber-700 font-semibold">60-Day Auto-Renewal Flagged</div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+          className="hidden xl:flex items-center gap-3 absolute top-72 left-14 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-lg shadow-slate-200/60"
+        >
+          <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <Landmark size={18} />
+          </div>
+          <div className="text-left">
+            <div className="text-xs font-bold text-slate-900">Chase_Statement_Nov.pdf</div>
+            <div className="text-[11px] text-slate-600 font-medium">$112,450 · Reconciled</div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          animate={{ y: [0, -8, 0] }}
+          transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut' }}
+          className="hidden xl:flex items-center gap-3 absolute top-72 right-14 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-lg shadow-slate-200/60"
+        >
+          <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <FileSpreadsheet size={18} />
+          </div>
+          <div className="text-left">
+            <div className="text-xs font-bold text-slate-900">PO_Batch_4092.csv</div>
+            <div className="text-[11px] text-violet-700 font-semibold">142 Line Items · Exported</div>
+          </div>
+        </motion.div>
 
         <motion.div
           initial="hidden"
